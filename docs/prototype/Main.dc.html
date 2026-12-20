@@ -1,0 +1,1014 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Travel Angel prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#E9E1D3}
+a{color:#293653}a:hover{color:#1A2338}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #D9B66F;outline-offset:2px}
+.scroll::-webkit-scrollbar{width:0}
+@keyframes bob{from{transform:translateY(0)}50%{transform:translateY(-6px)}to{transform:translateY(0)}}
+.bob{animation:bob 3.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.bob{animation:none}}
+.dark{filter:invert(1) hue-rotate(180deg)}.dark img{filter:invert(1) hue-rotate(180deg)}
+.hc{filter:contrast(1.35)}.dark.hc{filter:invert(1) hue-rotate(180deg) contrast(1.35)}
+</style>
+</helmet>
+<div class="{{ rootClass }}" style="width: 390px; height: 844px; box-sizing: border-box; background: #F7F0E5; position: relative; overflow: hidden; display: flex; flex-direction: column; font-family: {{ bodyFont }}; color: #293653">
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 8px 20px">
+<img src="/_blob/4b6a7d18cfe42e165912d61723530c7b" alt="Travel Angel" style="height: 46px; width: 110px; object-fit: contain; object-position: left center">
+<div style="display: flex; align-items: center; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; background: #F3E3BD; color: #5A4300; padding: 5px 10px; border-radius: 999px">Sample data</span>
+<button onClick="{{ goSettings }}" aria-label="Comfort settings" style="width: 44px; height: 44px; border-radius: 14px; border: 2px solid {{ gearBorder }}; background: {{ gearBg }}; color: #293653; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>
+</button>
+</div>
+</header>
+
+<sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
+<section aria-label="Welcome" style="position: absolute; inset: 0; z-index: 5; background: #F7F0E5; box-sizing: border-box; padding: 44px 28px 32px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center">
+<h1 style="margin: 0"><img src="/_blob/4b6a7d18cfe42e165912d61723530c7b" alt="Travel Angel" style="width: 310px; height: 130px; object-fit: contain; display: block"></h1>
+<div style="position: relative; width: 334px; height: 244px; flex-shrink: 0">
+<img src="/_blob/1fb7cdc0b5b3b671c32c3f4b302a3ba0" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain">
+<div style="position: absolute; left: 62px; right: 62px; top: 76px; bottom: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.15">Plan calmer trips.</span>
+<span style="font-size: 14px; line-height: 1.4">Make the most of your days off, keep your budget, and know every next step.</span>
+</div>
+</div>
+<img class="{{ bob }}" src="/_blob/3361f59b3f9b9806c3209f3f251353ba" alt="Pilot and flight attendant seal mascots waving" style="width: 220px; height: 138px; object-fit: contain">
+<div style="width: 100%; display: flex; flex-direction: column; gap: 12px">
+<button onClick="{{ startApp }}" style="min-height: 54px; border: none; border-radius: 18px; background: #A9C7E8; color: #293653; font-size: 17px; font-weight: 800">Start planning</button>
+<button onClick="{{ startComfort }}" style="min-height: 50px; border: 2px solid #293653; border-radius: 18px; background: transparent; color: #293653; font-size: 15px; font-weight: 800">Set up comfort settings first</button>
+<span style="font-size: 13px; color: #545E78">All accessibility settings are free.</span>
+</div>
+</section>
+</sc-if>
+
+<main class="scroll" style="flex: 1; overflow-y: auto; padding: 4px 20px 24px">
+<div style="zoom: {{ zoom }}; width: {{ innerW }}; display: flex; flex-direction: column; gap: 16px">
+
+<sc-if value="{{ homeFull }}" hint-placeholder-val="{{ true }}">
+<section style="background: #A9C7E8; border-radius: 28px; padding: 18px 20px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img class="{{ bob }}" src="/_blob/3361f59b3f9b9806c3209f3f251353ba" alt="Pilot and flight attendant seal mascots waving" style="width: 230px; height: 144px; object-fit: contain">
+</sc-if>
+<h1 style="margin: 4px 0 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 26px">Hi there, traveler!</h1>
+<p style="margin: 0; font-size: 15px; line-height: 1.4">Your next getaway is <strong>{{ daysLabel }}</strong>.</p>
+</section>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #545E78">Next trip</span>
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 21px">{{ destName }}</span>
+<span style="font-size: 14px; color: #545E78">{{ curDates }}</span>
+</div>
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img src="/_blob/d3e24a557bb5c9ef002c802a75cd9720" alt="" style="width: 118px; height: 62px; object-fit: contain; flex-shrink: 0">
+</sc-if>
+</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<span style="font-size: 13px; font-weight: 700; background: #FBE3DA; padding: 6px 10px; border-radius: 999px">{{ curOff }}</span>
+<span style="font-size: 13px; font-weight: 700; background: #FBE3DA; padding: 6px 10px; border-radius: 999px">{{ curPto }}</span>
+<span style="font-size: 13px; font-weight: 700; background: #FBE3DA; padding: 6px 10px; border-radius: 999px">{{ destDoc }}</span>
+</div>
+<button onClick="{{ goTrip }}" style="min-height: 48px; border: none; border-radius: 16px; background: #A9C7E8; color: #293653; font-size: 15px; font-weight: 800">Open trip companion</button>
+</section>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<button onClick="{{ goPlan }}" style="text-align: left; border: 2px solid #EAD7BF; background: #FFFCF7; border-radius: 20px; padding: 14px; min-height: 92px; display: flex; flex-direction: column; gap: 4px; color: #293653">
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 17px">Find windows</span>
+<span style="font-size: 13px; color: #545E78">{{ ptoLeftLabel }} to plan with</span>
+</button>
+<button onClick="{{ goBudget }}" style="text-align: left; border: 2px solid #EAD7BF; background: #FFFCF7; border-radius: 20px; padding: 14px; min-height: 92px; display: flex; flex-direction: column; gap: 4px; color: #293653">
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 17px">Budget</span>
+<span style="font-size: 13px; color: #545E78">{{ budgetTileLabel }}</span>
+</button>
+<button onClick="{{ goSafety }}" style="text-align: left; border: 2px solid #EAD7BF; background: #FFFCF7; border-radius: 20px; padding: 14px; min-height: 92px; display: flex; flex-direction: column; gap: 4px; color: #293653">
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 17px">Before you go</span>
+<span style="font-size: 13px; color: #545E78">{{ checksLabel }} done</span>
+</button>
+<button onClick="{{ goSettings }}" style="text-align: left; border: 2px solid #EAD7BF; background: #FFFCF7; border-radius: 20px; padding: 14px; min-height: 92px; display: flex; flex-direction: column; gap: 4px; color: #293653">
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 17px">Comfort settings</span>
+<span style="font-size: 13px; color: #545E78">Pace, text size, reminders</span>
+</button>
+</div>
+<section style="background: #FBE3DA; border-radius: 20px; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 12px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 800; font-size: 15px">{{ travLabelLong }}</span>
+<span style="font-size: 13px; line-height: 1.35">Share the plan and split costs fairly.</span>
+</div>
+<button onClick="{{ invite }}" style="min-height: 44px; padding: 0 16px; border: none; border-radius: 14px; background: #A9C7E8; color: #293653; font-weight: 800; font-size: 14px">Invite</button>
+</section>
+</sc-if>
+
+<sc-if value="{{ showNextUp }}" hint-placeholder-val="{{ false }}">
+<section style="background: #A9C7E8; border-radius: 26px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase">Next up · {{ todayDone }}</span>
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 28px; line-height: 1.15">{{ next.name }}</span>
+<div style="background: #FFFCF7; border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.4">
+<span><strong>When:</strong> {{ next.time }}</span>
+<span><strong>Where:</strong> {{ next.loc }}</span>
+<span><strong>Bring / do:</strong> {{ next.act }}</span>
+</div>
+<button onClick="{{ next.toggle }}" style="min-height: 52px; border: none; border-radius: 16px; background: #293653; color: #FFFFFF; font-size: 16px; font-weight: 800">Mark as done</button>
+</section>
+</sc-if>
+<sc-if value="{{ homeSimple }}" hint-placeholder-val="{{ false }}">
+<button onClick="{{ goTrip }}" style="min-height: 48px; border-radius: 16px; border: 2px solid #293653; background: #FFFCF7; color: #293653; font-size: 15px; font-weight: 800">See the whole day</button>
+<p style="margin: 0; font-size: 13px; color: #545E78; line-height: 1.45">Simple mode is on. Turn it off in Comfort settings to see everything.</p>
+</sc-if>
+
+<sc-if value="{{ isSetup }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img class="{{ bob }}" src="/_blob/e65fb746af3216b6d8890a75bbc82326" alt="Flight attendant seal with a checklist" style="width: 72px; height: 100px; object-fit: contain">
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 26px">Your travel basics</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.4; color: #545E78">Used to find dates and places. Change these any time.</p>
+</div>
+</div>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 800; font-size: 15px">Home airport</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ airports }}" as="ap" hint-placeholder-count="4">
+<button onClick="{{ ap.pick }}" aria-pressed="{{ ap.pressed }}" style="min-height: 44px; border-radius: 14px; border: 2px solid {{ ap.border }}; background: {{ ap.bg }}; color: #293653; font-weight: 800; font-size: 14px">{{ ap.label }}</button>
+</sc-for>
+</div>
+</section>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 8px 8px 8px 16px; display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 15px">PTO days left this year</span><span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px">{{ pto }}</span></div>
+<div style="display: flex; gap: 8px"><button onClick="{{ ptoDown }}" aria-label="Fewer PTO days" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">−</button><button onClick="{{ ptoUp }}" aria-label="More PTO days" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">+</button></div>
+</section>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 8px 8px 8px 16px; display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 15px">Usual trip budget</span><span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px">{{ budgetLabel }}</span></div>
+<div style="display: flex; gap: 8px"><button onClick="{{ budDown }}" aria-label="Lower budget by 100 dollars" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">−</button><button onClick="{{ budUp }}" aria-label="Raise budget by 100 dollars" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">+</button></div>
+</section>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 8px 8px 8px 16px; display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column"><span style="font-weight: 800; font-size: 15px">Who's traveling</span><span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px">{{ travLabel }}</span></div>
+<div style="display: flex; gap: 8px"><button onClick="{{ travDown }}" aria-label="Fewer travelers" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">−</button><button onClick="{{ travUp }}" aria-label="More travelers" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">+</button></div>
+</section>
+<button onClick="{{ goHome }}" style="min-height: 48px; border: none; border-radius: 16px; background: #A9C7E8; color: #293653; font-weight: 800; font-size: 15px">Looks good</button>
+<button onClick="{{ goSettings }}" style="min-height: 48px; border: 2px solid #293653; border-radius: 16px; background: transparent; color: #293653; font-weight: 800; font-size: 15px">Comfort settings</button>
+</sc-if>
+
+<sc-if value="{{ isPlan }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 26px">Plan a trip</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.4; color: #545E78">Choose your days off, and we'll show places that fit your budget.</p>
+</div>
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img class="{{ bob }}" src="/_blob/65201e6a7390395f0c0a44ebb99a071b" alt="Explorer seal looking through binoculars" style="width: 80px; height: 112px; object-fit: contain">
+</sc-if>
+</div>
+<div role="group" aria-label="How to choose dates" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #EAD7BF; border-radius: 16px; padding: 4px; gap: 4px">
+<button onClick="{{ setPick }}" aria-pressed="{{ pickPressed }}" style="min-height: 44px; border: none; border-radius: 12px; background: {{ pickBg }}; color: #293653; font-weight: 800; font-size: 14px">Pick my days</button>
+<button onClick="{{ setFind }}" aria-pressed="{{ findPressed }}" style="min-height: 44px; border: none; border-radius: 12px; background: {{ findBg }}; color: #293653; font-weight: 800; font-size: 14px">Find days for me</button>
+</div>
+
+<sc-if value="{{ modePick }}" hint-placeholder-val="{{ true }}">
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<button onClick="{{ prevMonth }}" aria-label="Previous month" style="width: 44px; height: 44px; border: none; border-radius: 12px; background: #F7F0E5; color: #293653; font-size: 20px; font-weight: 800">‹</button>
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">{{ monthLabel }}</h2>
+<button onClick="{{ nextMonth }}" aria-label="Next month" style="width: 44px; height: 44px; border: none; border-radius: 12px; background: #F7F0E5; color: #293653; font-size: 20px; font-weight: 800">›</button>
+</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; font-size: 12px; font-weight: 800; color: #545E78; text-align: center">
+<span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px">
+<sc-for list="{{ cal }}" as="c" hint-placeholder-count="35">
+<sc-if value="{{ c.blank }}" hint-placeholder-val="{{ false }}"><span></span></sc-if>
+<sc-if value="{{ c.isDay }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ c.pick }}" disabled="{{ c.disabled }}" aria-label="{{ c.aria }}" aria-pressed="{{ c.pressed }}" style="height: 44px; border: none; border-radius: {{ c.radius }}; background: {{ c.bg }}; color: {{ c.color }}; font-size: 14px; font-weight: {{ c.weight }}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0">
+<span>{{ c.num }}</span>
+<span style="width: 6px; height: 6px; border-radius: 999px; background: {{ c.dot }}"></span>
+</button>
+</sc-if>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #545E78">
+<span style="width: 8px; height: 8px; border-radius: 999px; background: #D9B66F; flex-shrink: 0"></span>
+<span>Holiday · tap your first day off, then your last</span>
+</div>
+</section>
+<section style="background: #A9C7E8; border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 800; font-size: 15px">{{ rangeLabel }}</span>
+<span style="font-size: 13px; line-height: 1.4">{{ rangeSub }}</span>
+</section>
+</sc-if>
+
+<sc-if value="{{ modeFind }}" hint-placeholder-val="{{ false }}">
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-weight: 800; font-size: 15px">PTO days left</span>
+<div style="display: flex; align-items: center; gap: 10px">
+<button onClick="{{ ptoDown }}" aria-label="Fewer PTO days" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 22px; font-weight: 800">−</button>
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px; min-width: 30px; text-align: center">{{ pto }}</span>
+<button onClick="{{ ptoUp }}" aria-label="More PTO days" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 22px; font-weight: 800">+</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 800; font-size: 15px">Trip length</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ lens }}" as="l" hint-placeholder-count="4">
+<button onClick="{{ l.pick }}" aria-pressed="{{ l.pressed }}" style="min-height: 44px; border-radius: 14px; border: 2px solid {{ l.border }}; background: {{ l.bg }}; color: #293653; font-weight: 800; font-size: 14px">{{ l.label }}</button>
+</sc-for>
+</div>
+</div>
+</section>
+<h2 style="margin: 4px 0 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Best windows</h2>
+<sc-for list="{{ wins }}" as="w" hint-placeholder-count="3">
+<button onClick="{{ w.pick }}" aria-pressed="{{ w.pressed }}" style="text-align: left; background: #FFFCF7; border: 2px solid {{ w.border }}; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; color: #293653">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; width: 100%">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 800; font-size: 16px">{{ w.label }}</span>
+<span style="font-size: 13px; color: #545E78">Around {{ w.hol }}</span>
+</div>
+<span style="font-size: 12px; font-weight: 800; background: #F3E3BD; color: #5A4300; padding: 5px 9px; border-radius: 999px; white-space: nowrap">{{ w.ratio }}</span>
+</div>
+<span style="font-size: 14px"><strong>{{ w.off }}</strong> for {{ w.ptoTxt }}</span>
+</button>
+</sc-for>
+<sc-if value="{{ noWins }}" hint-placeholder-val="{{ false }}">
+<div style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img src="/_blob/83ea39faa18b43f293ed6dde91aac1d7" alt="" style="width: 140px; height: 94px; object-fit: contain">
+</sc-if>
+<span style="font-size: 14px; line-height: 1.4">Not enough PTO for a {{ len }}-day trip around a holiday. Try a shorter trip or add days.</span>
+</div>
+</sc-if>
+</sc-if>
+
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 18px; padding: 8px 8px 8px 14px; display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; flex-direction: column">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #545E78">Trip budget</span>
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px">{{ budgetLabel }}</span>
+</div>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ budDown }}" aria-label="Lower budget by 100 dollars" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">−</button>
+<button onClick="{{ budUp }}" aria-label="Raise budget by 100 dollars" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">+</button>
+</div>
+</section>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Places that fit</h2>
+<span style="font-size: 13px; color: #545E78">{{ placesSub }}</span>
+</div>
+<sc-for list="{{ places }}" as="pl" hint-placeholder-count="4">
+<button onClick="{{ pl.pick }}" aria-pressed="{{ pl.pressed }}" style="text-align: left; background: #FFFCF7; border: 2px solid {{ pl.border }}; border-radius: 20px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; color: #293653">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; width: 100%">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 800; font-size: 16px">{{ pl.name }}</span>
+<span style="font-size: 13px; color: #545E78">{{ pl.doc }}</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px">
+<span style="font-weight: 800; font-size: 16px; white-space: nowrap">{{ pl.total }}</span>
+<span style="font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: {{ pl.badgeBg }}; white-space: nowrap">{{ pl.badge }}</span>
+</div>
+</div>
+<span style="font-size: 12px; color: #545E78">{{ pl.breakdown }}</span>
+<sc-if value="{{ pl.hasNote }}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 12px; font-weight: 700; color: #7A3A1E">{{ pl.note }}</span>
+</sc-if>
+</button>
+</sc-for>
+<sc-if value="{{ noPlaces }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 14px; line-height: 1.45">Pick your last day off to see places.</p>
+</sc-if>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: #545E78">Costs are sample estimates (flights, hotel, food and local travel). Live prices would come from travel APIs later. If you book through a link, we may earn a commission. It never changes the order.</p>
+</sc-if>
+
+<sc-if value="{{ isBudget }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 26px">Trip budget</h1>
+<p style="margin: 0; font-size: 14px; color: #545E78">{{ destName }} · {{ curDates }}</p>
+</div>
+<div role="group" aria-label="Budget mode" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #EAD7BF; border-radius: 16px; padding: 4px; gap: 4px">
+<button onClick="{{ setOpen }}" aria-pressed="{{ openPressed }}" style="min-height: 44px; border: none; border-radius: 12px; background: {{ openBg }}; color: #293653; font-weight: 800; font-size: 14px">Open budget</button>
+<button onClick="{{ setSet }}" aria-pressed="{{ setPressed }}" style="min-height: 44px; border: none; border-radius: 12px; background: {{ setBg }}; color: #293653; font-weight: 800; font-size: 14px">Set budget</button>
+</div>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 24px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{ isSet }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 32px; color: {{ remColor }}">{{ remainingLabel }}</span>
+<span style="font-size: 14px; color: #545E78">{{ remSub }}</span>
+</div>
+<sc-if value="{{ overArt }}" hint-placeholder-val="{{ false }}">
+<img src="/_blob/e93fe11d98acf2daae26e310b45f01fd" alt="Pilot seal holding a caution sign" style="width: 76px; height: 88px; object-fit: contain">
+</sc-if>
+<sc-if value="{{ underArt }}" hint-placeholder-val="{{ true }}">
+<img class="{{ bob }}" src="/_blob/7a4ec43b1513da25659e782d38de1ea6" alt="Pilot seal checking a calculator" style="width: 84px; height: 104px; object-fit: contain">
+</sc-if>
+</div>
+<div style="height: 14px; border-radius: 999px; background: #EAD7BF; overflow: hidden; display: flex">
+<div style="height: 100%; width: {{ barCommitted }}; background: #293653"></div>
+<div style="height: 100%; width: {{ barPlanned }}; background: #A9C7E8"></div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 14px; font-weight: 700">Budget {{ budgetLabel }}</span>
+<div style="display: flex; gap: 8px">
+<button onClick="{{ budDown }}" aria-label="Lower budget by 100 dollars" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">−</button>
+<button onClick="{{ budUp }}" aria-label="Raise budget by 100 dollars" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">+</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ isOpen }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #545E78">Committed so far</span>
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 32px">{{ committedLabel }}</span>
+<span style="font-size: 14px; color: #545E78">No limit set · {{ plannedLabel }} more planned</span>
+</div>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="background: #EAD7BF; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 700">Planned</span><span style="font-weight: 800; font-size: 15px">{{ plannedLabel }}</span></div>
+<div style="background: #A9C7E8; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 700">Booked</span><span style="font-weight: 800; font-size: 15px">{{ bookedLabel }}</span></div>
+<div style="background: #F4B9A5; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; font-weight: 700">Spent</span><span style="font-weight: 800; font-size: 15px">{{ actualLabel }}</span></div>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; border-top: 2px dashed #EAD7BF; padding-top: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 14px; font-weight: 800">{{ splitLabel }}</span>
+<span style="font-size: 13px; color: #545E78">Your share of all costs: <strong style="color: #293653">{{ shareLabel }}</strong></span>
+</div>
+<div style="display: flex; gap: 8px"><button onClick="{{ travDown }}" aria-label="Fewer travelers" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">−</button><button onClick="{{ travUp }}" aria-label="More travelers" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">+</button></div>
+</div>
+</section>
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Expenses</h2>
+<span style="font-size: 12px; color: #545E78">Tap to move along</span>
+</div>
+<div style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 20px; padding: 2px 14px; display: flex; flex-direction: column">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="5">
+<button onClick="{{ it.cycle }}" style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; border: none; border-bottom: 1px solid #F1E6D6; background: transparent; color: #293653; padding: 8px 0; text-align: left">
+<span style="font-size: 14px; font-weight: 700; flex: 1">{{ it.label }}</span>
+<span style="font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: {{ it.pillBg }}">{{ it.stLabel }}</span>
+<span style="font-size: 14px; font-weight: 800; min-width: 56px; text-align: right">{{ it.amtLabel }}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 800; font-size: 14px">Log a purchase</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ quick }}" as="q" hint-placeholder-count="3">
+<button onClick="{{ q.add }}" style="min-height: 44px; border-radius: 14px; border: 2px dashed #9AB6D6; background: #FFFCF7; color: #293653; font-weight: 800; font-size: 13px">+ {{ q.label }}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isTrip }}" hint-placeholder-val="{{ false }}">
+<section style="background: #A9C7E8; border-radius: 26px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; font-weight: 800">Day 2 of {{ tripDays }} · times in {{ tz }}</span>
+<h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 24px">{{ destName }}</h1>
+</div>
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img class="{{ bob }}" src="/_blob/d3e24a557bb5c9ef002c802a75cd9720" alt="" style="width: 104px; height: 54px; object-fit: contain">
+</sc-if>
+</div>
+<div style="height: 10px; border-radius: 999px; background: rgba(255,252,247,0.6); overflow: hidden"><div style="height: 100%; width: {{ dayPct }}; background: #293653; border-radius: 999px"></div></div>
+<div style="background: #FFFCF7; border-radius: 14px; padding: 8px 12px; display: flex; align-items: center; gap: 10px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img src="/_blob/bfcba6fa8856206c700373383fbece43" alt="Pilot seal holding an umbrella" style="width: 44px; height: 66px; object-fit: contain; flex-shrink: 0">
+</sc-if>
+<span style="font-size: 13px; line-height: 1.4">Showers likely after 1 PM, so indoor plans moved to the afternoon.</span>
+</div>
+</section>
+<sc-if value="{{ showReminder }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 10px; background: #FBE3DA; border-radius: 16px; padding: 10px 12px">
+<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#293653" stroke-width="2" stroke-linecap="round" style="flex-shrink: 0"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"></path></svg>
+<span style="font-size: 13px; line-height: 1.4">{{ reminderText }}</span>
+</div>
+</sc-if>
+<sc-if value="{{ tripFull }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-weight: 800; font-size: 15px">Today's pace</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ paces }}" as="pc" hint-placeholder-count="4">
+<button onClick="{{ pc.pick }}" aria-pressed="{{ pc.pressed }}" style="min-height: 44px; border-radius: 14px; border: 2px solid {{ pc.border }}; background: {{ pc.bg }}; color: #293653; font-weight: 800; font-size: 13px">{{ pc.label }}</button>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #545E78; line-height: 1.4">{{ paceDesc }}</span>
+<sc-if value="{{ isCustom }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: space-between; background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 16px; padding: 8px 12px">
+<span style="font-size: 14px; font-weight: 700">Max activities a day</span>
+<div style="display: flex; align-items: center; gap: 8px">
+<button onClick="{{ maxDown }}" aria-label="Fewer activities" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">−</button>
+<span style="font-weight: 800; font-size: 16px; min-width: 18px; text-align: center">{{ customMax }}</span>
+<button onClick="{{ maxUp }}" aria-label="More activities" style="width: 44px; height: 44px; border-radius: 14px; border: none; background: #A9C7E8; color: #293653; font-size: 20px; font-weight: 800">+</button>
+</div>
+</div>
+</sc-if>
+<button onClick="{{ toggleLow }}" aria-pressed="{{ lowPressed }}" style="min-height: 44px; border-radius: 14px; border: 2px solid #F4B9A5; background: {{ lowBg }}; color: #293653; font-weight: 800; font-size: 14px">{{ lowLabel }}</button>
+</div>
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Today</h2>
+<div style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 20px; padding: 2px 14px; display: flex; flex-direction: column">
+<sc-for list="{{ plan }}" as="p" hint-placeholder-count="4">
+<button onClick="{{ p.toggle }}" aria-pressed="{{ p.done }}" style="display: flex; align-items: center; gap: 12px; min-height: 54px; border: none; border-bottom: 1px solid #F1E6D6; background: transparent; color: #293653; text-align: left; padding: 8px 0">
+<span style="width: 24px; height: 24px; border-radius: 8px; border: 2px solid #293653; background: {{ p.box }}; flex-shrink: 0; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ p.mark }}</span>
+<span style="font-size: 13px; font-weight: 800; width: 66px; color: #545E78">{{ p.time }}</span>
+<span style="font-size: 14px; font-weight: 700; flex: 1; text-decoration: {{ p.strike }}">{{ p.name }}</span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ movedNote }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; font-size: 13px; color: #545E78">{{ movedText }}</p>
+</sc-if>
+<sc-if value="{{ showTips }}" hint-placeholder-val="{{ true }}">
+<section style="background: #FBE3DA; border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img class="{{ bob }}" src="/_blob/be1023a2ac0dfc0698b15ef96ba65684" alt="Seal relaxing in a beach chair" style="width: 76px; height: 74px; object-fit: contain; flex-shrink: 0">
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<span style="font-weight: 800; font-size: 15px">Free hour suggestion</span>
+<span style="font-size: 13px; line-height: 1.4">A shaded garden 6 min away, usually quiet in the late afternoon.</span>
+</div>
+</section>
+</sc-if>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 14px 16px; display: flex; align-items: center; gap: 12px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img src="/_blob/d2c1de41bb2b80235655d9f5bb0dc914" alt="Seal mascot hailing a taxi" style="width: 72px; height: 74px; object-fit: contain; flex-shrink: 0">
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 3px">
+<span style="font-weight: 800; font-size: 15px">Getting to dinner</span>
+<span style="font-size: 13px; line-height: 1.4">{{ transportText }}</span>
+</div>
+</section>
+</sc-if>
+
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Step-by-step guides</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ guideTabs }}" as="g" hint-placeholder-count="4">
+<button onClick="{{ g.pick }}" aria-pressed="{{ g.pressed }}" style="min-height: 44px; border-radius: 14px; border: 2px solid {{ g.border }}; background: {{ g.bg }}; color: #293653; font-weight: 800; font-size: 13px">{{ g.label }}</button>
+</sc-for>
+</div>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 12px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ gaHurry }}" hint-placeholder-val="{{ true }}"><img src="/_blob/093ea4a6a178a4e17ab6971aa221480d" alt="" style="width: 64px; height: 60px; object-fit: contain; flex-shrink: 0"></sc-if>
+<sc-if value="{{ gaTaxi }}" hint-placeholder-val="{{ false }}"><img src="/_blob/d2c1de41bb2b80235655d9f5bb0dc914" alt="" style="width: 64px; height: 60px; object-fit: contain; flex-shrink: 0"></sc-if>
+<sc-if value="{{ gaPlane }}" hint-placeholder-val="{{ false }}"><img src="/_blob/83ea39faa18b43f293ed6dde91aac1d7" alt="" style="width: 64px; height: 60px; object-fit: contain; flex-shrink: 0"></sc-if>
+</sc-if>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<span style="font-weight: 800; font-size: 16px">{{ guideName }} · {{ guideProg }}</span>
+<div style="height: 10px; border-radius: 999px; background: #EAD7BF; overflow: hidden"><div style="height: 100%; width: {{ guidePct }}; background: #293653; border-radius: 999px"></div></div>
+</div>
+</div>
+<sc-if value="{{ guideSimple }}" hint-placeholder-val="{{ false }}">
+<div style="background: #F7F0E5; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 800; color: #545E78">{{ curStep.num }}</span>
+<span style="font-size: 18px; font-weight: 800; line-height: 1.3">{{ curStep.title }}</span>
+<span style="font-size: 14px; line-height: 1.45">{{ curStep.detail }}</span>
+<button onClick="{{ curStep.toggle }}" style="min-height: 48px; border: none; border-radius: 14px; background: #293653; color: #FFFFFF; font-size: 15px; font-weight: 800">{{ curStep.btn }}</button>
+</div>
+</sc-if>
+<sc-if value="{{ guideFull }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column">
+<sc-for list="{{ steps }}" as="st" hint-placeholder-count="5">
+<div style="border-top: 1px solid #F1E6D6; padding: 6px 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 8px">
+<button onClick="{{ st.toggle }}" role="checkbox" aria-checked="{{ st.done }}" style="flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; border: none; background: transparent; color: #293653; text-align: left; padding: 0">
+<span style="width: 24px; height: 24px; border-radius: 8px; border: 2px solid #293653; background: {{ st.box }}; flex-shrink: 0; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ st.mark }}</span>
+<span style="font-size: 14px; font-weight: 700; text-decoration: {{ st.strike }}">{{ st.title }}</span>
+</button>
+<button onClick="{{ st.expand }}" aria-expanded="{{ st.open }}" aria-label="{{ st.moreLabel }}" style="width: 44px; height: 44px; border: none; border-radius: 12px; background: transparent; color: #293653; font-size: 18px; font-weight: 800">{{ st.chev }}</button>
+</div>
+<sc-if value="{{ st.showDetail }}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0 0 4px 34px; font-size: 13px; line-height: 1.45; color: #3F4966">{{ st.detail }}</p>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ showFlight }}" hint-placeholder-val="{{ true }}">
+<div style="background: #A9C7E8; border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 10px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img src="/_blob/c6c54ae4e04f3e45a10d9aedecb5a77e" alt="Pilot seal relaxing in an airplane seat" style="width: 62px; height: 54px; object-fit: contain; flex-shrink: 0">
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.35">
+<span style="font-weight: 800; font-size: 14px">Flight home · seat 14A</span>
+<span>Boards 6:10 PM. Gate shows about 2 hours before.</span>
+</div>
+</div>
+</sc-if>
+<button onClick="{{ saveGuide }}" style="min-height: 44px; border: 2px solid #293653; border-radius: 14px; background: transparent; color: #293653; font-weight: 800; font-size: 14px">Save this guide offline</button>
+</section>
+
+<button onClick="{{ toggleDisrupt }}" style="min-height: 48px; border-radius: 16px; border: 2px solid #F4B9A5; background: #FFFCF7; color: #293653; font-weight: 800; font-size: 15px">{{ disruptBtn }}</button>
+<sc-if value="{{ disrupt }}" hint-placeholder-val="{{ false }}">
+<section style="background: #FBE3DA; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img src="/_blob/e93fe11d98acf2daae26e310b45f01fd" alt="Pilot seal holding a caution sign" style="width: 62px; height: 72px; object-fit: contain">
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-weight: 800; font-size: 16px">Flight home delayed 3 hours</span>
+<span style="font-size: 13px">2 plans are affected</span>
+</div>
+</div>
+<div style="background: #FFFCF7; border-radius: 14px; padding: 10px 12px; font-size: 13px; line-height: 1.6">Airport ride at 4:40 PM → move to 7:40 PM<br>Hotel checkout 11 AM → ask for late checkout</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{ fixDisrupt }}" style="min-height: 44px; border: none; border-radius: 14px; background: #A9C7E8; color: #293653; font-weight: 800; font-size: 13px">Update both</button>
+<button onClick="{{ toggleDisrupt }}" style="min-height: 44px; border: 2px solid #293653; border-radius: 14px; background: transparent; color: #293653; font-weight: 800; font-size: 13px">I'll handle it</button>
+</div>
+</section>
+</sc-if>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{ exportPack }}" style="min-height: 48px; border: none; border-radius: 16px; background: #A9C7E8; color: #293653; font-weight: 800; font-size: 15px; font-size: 14px">Travel pack (PDF)</button>
+<button onClick="{{ addCal }}" style="min-height: 48px; border: none; border-radius: 16px; background: #A9C7E8; color: #293653; font-weight: 800; font-size: 15px; font-size: 14px">Add to calendar</button>
+</div>
+<button onClick="{{ openRecap }}" style="min-height: 48px; border: 2px solid #293653; border-radius: 16px; background: transparent; color: #293653; font-weight: 800; font-size: 15px">End trip and see recap</button>
+</sc-if>
+
+<sc-if value="{{ isSafety }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img class="{{ bob }}" src="/_blob/e65fb746af3216b6d8890a75bbc82326" alt="Flight attendant seal with a checklist" style="width: 84px; height: 116px; object-fit: contain">
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 26px">Before you go</h1>
+<p style="margin: 0; font-size: 14px; color: #545E78">{{ destName }}</p>
+</div>
+</div>
+<section style="background: #A9C7E8; border-radius: 18px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start">
+<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#293653" stroke-width="2" stroke-linecap="round" style="flex-shrink: 0; margin-top: 1px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+<span style="font-size: 13px; line-height: 1.45">Your profile stays on this phone. You choose which preferences shape these tips.</span>
+</section>
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Checklist · {{ checksLabel }}</h2>
+<div style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 20px; padding: 2px 14px; display: flex; flex-direction: column">
+<sc-for list="{{ checks }}" as="c" hint-placeholder-count="4">
+<button onClick="{{ c.toggle }}" role="checkbox" aria-checked="{{ c.done }}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; border: none; border-bottom: 1px solid #F1E6D6; background: transparent; color: #293653; text-align: left; padding: 8px 0">
+<span style="width: 24px; height: 24px; border-radius: 8px; border: 2px solid #293653; background: {{ c.box }}; flex-shrink: 0; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ c.mark }}</span>
+<span style="font-size: 14px; font-weight: 700">{{ c.name }}</span>
+</button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img src="/_blob/093ea4a6a178a4e17ab6971aa221480d" alt="" style="width: 52px; height: 44px; object-fit: contain">
+</sc-if>
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Packing · {{ packLabel }}</h2>
+</div>
+<div style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 20px; padding: 2px 14px; display: flex; flex-direction: column">
+<sc-for list="{{ pack }}" as="pk" hint-placeholder-count="6">
+<button onClick="{{ pk.toggle }}" role="checkbox" aria-checked="{{ pk.done }}" style="display: flex; align-items: center; gap: 12px; min-height: 52px; border: none; border-bottom: 1px solid #F1E6D6; background: transparent; color: #293653; text-align: left; padding: 8px 0">
+<span style="width: 24px; height: 24px; border-radius: 8px; border: 2px solid #293653; background: {{ pk.box }}; flex-shrink: 0; color: #FFFFFF; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: center">{{ pk.mark }}</span>
+<span style="display: flex; flex-direction: column; gap: 1px"><span style="font-size: 14px; font-weight: 700; text-decoration: {{ pk.strike }}">{{ pk.name }}</span><sc-if value="{{ pk.hasWhy }}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #545E78">{{ pk.why }}</span></sc-if></span>
+</button>
+</sc-for>
+</div>
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Reservations and documents</h2>
+<div style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 20px; padding: 2px 14px; display: flex; flex-direction: column">
+<sc-for list="{{ docs }}" as="dc" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; border-bottom: 1px solid #F1E6D6; padding: 8px 0">
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 800">{{ dc.title }}</span><span style="font-size: 12px; color: #545E78">{{ dc.sub }}</span></span>
+<span style="font-size: 12px; font-weight: 800; background: #EAD7BF; padding: 4px 9px; border-radius: 999px; white-space: nowrap">{{ dc.code }}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: #545E78">Forward confirmation emails to trips@[YOUR DOMAIN] and they'll show up here.</p>
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Phrase cards</h2>
+<p style="margin: 0; font-size: 13px; line-height: 1.4; color: #545E78">Tap one to show it full screen to staff. {{ langNote }}</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{ phrases }}" as="ph" hint-placeholder-count="4">
+<button onClick="{{ ph.open }}" style="min-height: 76px; text-align: left; padding: 10px 12px; border: 2px solid #EAD7BF; border-radius: 16px; background: #FFFCF7; color: #293653; font-weight: 800; font-size: 14px; line-height: 1.3">{{ ph.en }}</button>
+</sc-for>
+</div>
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Emergency info</h2>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 30px">{{ emNum }}</span><span style="font-size: 13px; font-weight: 700">{{ emLabel }}</span></div>
+<span style="font-size: 13px; line-height: 1.4">{{ embassy }}</span>
+<span style="font-size: 13px; line-height: 1.4">Nearest hospital: [HOSPITAL NAME] · [PHONE]</span>
+<button onClick="{{ addIns }}" style="min-height: 44px; border: 2px dashed #9AB6D6; border-radius: 14px; background: transparent; color: #293653; font-weight: 800; font-size: 14px">Add insurance card photo</button>
+<span style="font-size: 12px; color: #545E78">Saved in your travel pack, so it works offline.</span>
+</section>
+<sc-if value="{{ showTips }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img src="/_blob/e93fe11d98acf2daae26e310b45f01fd" alt="" style="width: 42px; height: 48px; object-fit: contain">
+</sc-if>
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Common scams</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.45"><strong>Unofficial airport taxis.</strong> Use the marked taxi stand or a ride app.</div>
+<div style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.45"><strong>"Free" bracelets or photos.</strong> A payment is demanded after.</div>
+<div style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 16px; padding: 12px 14px; font-size: 14px; line-height: 1.45"><strong>Card skimmers.</strong> Use ATMs inside banks, not standalone ones.</div>
+</div>
+</sc-if>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: #545E78">Source: U.S. State Department travel advisory · updated [DATE]</p>
+</sc-if>
+
+<sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 26px">Comfort settings</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: #545E78">Change these any time. You never need to share a diagnosis, and every setting here is free.</p>
+</div>
+<button onClick="{{ goSetup }}" style="min-height: 48px; border: 2px solid #293653; border-radius: 16px; background: transparent; color: #293653; font-weight: 800; font-size: 15px">Edit travel basics</button>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 4px 16px 14px; display: flex; flex-direction: column">
+<sc-for list="{{ switches }}" as="sw" hint-placeholder-count="3">
+<button onClick="{{ sw.toggle }}" role="switch" aria-checked="{{ sw.on }}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; border: none; border-bottom: 1px solid #F1E6D6; background: transparent; color: #293653; text-align: left; padding: 10px 0">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 800">{{ sw.label }}</span>
+<span style="font-size: 13px; line-height: 1.35; color: #545E78">{{ sw.desc }}</span>
+</span>
+<span style="width: 50px; height: 30px; border-radius: 999px; background: {{ sw.track }}; border: 2px solid #293653; box-sizing: border-box; display: flex; align-items: center; justify-content: {{ sw.pos }}; padding: 0 3px; flex-shrink: 0">
+<span style="width: 20px; height: 20px; border-radius: 999px; background: {{ sw.knob }}"></span>
+</span>
+</button>
+</sc-for>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px">
+<span style="font-size: 15px; font-weight: 800">Text size</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ sizes }}" as="sz" hint-placeholder-count="3">
+<button onClick="{{ sz.pick }}" aria-pressed="{{ sz.pressed }}" style="min-height: 44px; border-radius: 14px; border: 2px solid {{ sz.border }}; background: {{ sz.bg }}; color: #293653; font-weight: 800; font-size: {{ sz.fs }}">{{ sz.label }}</button>
+</sc-for>
+</div>
+</div>
+</section>
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Gentle reminders</h2>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{ freqs }}" as="f" hint-placeholder-count="3">
+<button onClick="{{ f.pick }}" aria-pressed="{{ f.pressed }}" style="min-height: 44px; border-radius: 14px; border: 2px solid {{ f.border }}; background: {{ f.bg }}; color: #293653; font-weight: 800; font-size: 13px">{{ f.label }}</button>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: #545E78; line-height: 1.4">{{ freqDesc }}</span>
+<span style="font-size: 14px; font-weight: 800">Remind me about</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ rtypes }}" as="rt" hint-placeholder-count="3">
+<button onClick="{{ rt.toggle }}" aria-pressed="{{ rt.on }}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid {{ rt.border }}; background: {{ rt.bg }}; color: #293653; font-weight: 800; font-size: 13px">{{ rt.mark }}{{ rt.label }}</button>
+</sc-for>
+</div>
+</section>
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Travel preferences</h2>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 4px 16px 14px; display: flex; flex-direction: column; gap: 10px">
+<button onClick="{{ applySw.toggle }}" role="switch" aria-checked="{{ applySw.on }}" style="display: flex; align-items: center; gap: 12px; min-height: 64px; border: none; border-bottom: 1px solid #F1E6D6; background: transparent; color: #293653; text-align: left; padding: 10px 0">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 800">Use these when planning</span>
+<span style="font-size: 13px; line-height: 1.35; color: #545E78">Shapes your itinerary, guides and suggestions.</span>
+</span>
+<span style="width: 50px; height: 30px; border-radius: 999px; background: {{ applySw.track }}; border: 2px solid #293653; box-sizing: border-box; display: flex; align-items: center; justify-content: {{ applySw.pos }}; padding: 0 3px; flex-shrink: 0">
+<span style="width: 20px; height: 20px; border-radius: 999px; background: {{ applySw.knob }}"></span>
+</span>
+</button>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ prefs }}" as="pf" hint-placeholder-count="5">
+<button onClick="{{ pf.toggle }}" aria-pressed="{{ pf.on }}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid {{ pf.border }}; background: {{ pf.bg }}; color: #293653; font-weight: 800; font-size: 13px">{{ pf.mark }}{{ pf.label }}</button>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #545E78; line-height: 1.4">Optional. Stored only on this phone.</span>
+</section>
+<h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 19px">Your data</h2>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{ exportData }}" style="min-height: 44px; border: 2px solid #293653; border-radius: 14px; background: transparent; color: #293653; font-weight: 800; font-size: 14px">Export my data</button>
+<button onClick="{{ deleteData }}" style="min-height: 44px; border: 2px solid #A3261E; border-radius: 14px; background: transparent; color: #A3261E; font-weight: 800; font-size: 14px">Delete all my data</button>
+<button onClick="{{ feedback }}" style="min-height: 44px; border: none; border-radius: 14px; background: #A9C7E8; color: #293653; font-weight: 800; font-size: 14px">Send feedback</button>
+<span style="font-size: 12px; color: #545E78; line-height: 1.4">We never sell your data. Safety and entry info links to official sources.</span>
+</section>
+</sc-if>
+
+</div>
+</main>
+
+<sc-if value="{{ cardOpen }}" hint-placeholder-val="{{ false }}">
+<section role="dialog" aria-label="Phrase card" style="position: absolute; inset: 0; z-index: 7; background: #F7F0E5; box-sizing: border-box; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: flex-end"><button onClick="{{ closeCard }}" aria-label="Close phrase card" style="width: 48px; height: 48px; border: 2px solid #293653; border-radius: 14px; background: #FFFCF7; color: #293653; font-size: 24px; font-weight: 800">×</button></div>
+<div style="flex: 1; background: #FFFCF7; border: 3px solid #A9C7E8; border-radius: 28px; padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; gap: 20px">
+<span style="font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #545E78">{{ cardLang }}</span>
+<span lang="{{ cardLangCode }}" style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 34px; line-height: 1.25">{{ cardLocal }}</span>
+<sc-if value="{{ cardShowEn }}" hint-placeholder-val="{{ true }}"><span style="font-size: 18px; line-height: 1.4; color: #3F4966">{{ cardEn }}</span></sc-if>
+</div>
+<button onClick="{{ closeCard }}" style="min-height: 48px; border: none; border-radius: 16px; background: #A9C7E8; color: #293653; font-weight: 800; font-size: 15px">Done</button>
+</section>
+</sc-if>
+
+<sc-if value="{{ recapOpen }}" hint-placeholder-val="{{ false }}">
+<section role="dialog" aria-label="Trip recap" class="scroll" style="position: absolute; inset: 0; z-index: 7; background: #F7F0E5; box-sizing: border-box; padding: 24px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}"><img src="/_blob/be1023a2ac0dfc0698b15ef96ba65684" alt="Seal relaxing in a beach chair" style="width: 92px; height: 88px; object-fit: contain"></sc-if>
+<div style="display: flex; flex-direction: column; gap: 2px"><h2 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 26px">Trip recap</h2><span style="font-size: 14px; color: #545E78">{{ destName }} · {{ curDates }}</span></div>
+</div>
+<section style="background: #FFFCF7; border: 2px solid #EAD7BF; border-radius: 22px; padding: 16px; display: flex; flex-direction: column; gap: 6px">
+<span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 24px">{{ committedLabel }} of {{ budgetLabel }}</span>
+<span style="font-size: 14px">{{ recapDiff }}</span>
+<span style="font-size: 14px">Biggest cost: <strong>{{ bigLabel }}</strong></span>
+<span style="font-size: 14px">{{ recapShare }}</span>
+</section>
+<span style="font-weight: 800; font-size: 15px">What would you change next time?</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{ rpicks }}" as="rp" hint-placeholder-count="4">
+<button onClick="{{ rp.toggle }}" aria-pressed="{{ rp.on }}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 2px solid {{ rp.border }}; background: {{ rp.bg }}; color: #293653; font-weight: 800; font-size: 13px">{{ rp.mark }}{{ rp.label }}</button>
+</sc-for>
+</div>
+<button onClick="{{ saveRecap }}" style="min-height: 48px; border: none; border-radius: 16px; background: #A9C7E8; color: #293653; font-weight: 800; font-size: 15px">Save recap</button>
+<button onClick="{{ closeRecap }}" style="min-height: 48px; border: 2px solid #293653; border-radius: 16px; background: transparent; color: #293653; font-weight: 800; font-size: 15px">Back to trip</button>
+</section>
+</sc-if>
+
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
+<div role="status" style="position: absolute; left: 16px; right: 16px; bottom: 92px; background: #293653; color: #FFFFFF; border-radius: 18px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 8px 24px rgba(41,54,83,0.3)">
+<sc-if value="{{ showArt }}" hint-placeholder-val="{{ true }}">
+<img src="/_blob/135f8cf7660c6f7f820e152a54ef98ce" alt="" style="width: 54px; height: 38px; object-fit: contain">
+</sc-if>
+<span style="flex: 1; font-size: 13px; font-weight: 700; line-height: 1.35">{{ toastMsg }}</span>
+<button onClick="{{ closeToast }}" aria-label="Dismiss" style="width: 44px; height: 44px; border: none; background: transparent; color: #FFFFFF; font-size: 20px">×</button>
+</div>
+</sc-if>
+
+<nav aria-label="Main" style="height: 78px; flex-shrink: 0; background: #FFFCF7; border-top: 2px solid #EAD7BF; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 6px 6px">
+<sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
+<button onClick="{{ n.go }}" aria-current="{{ n.current }}" style="border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #293653; font-size: 11px; font-weight: {{ n.weight }}">
+<span style="width: 46px; height: 30px; border-radius: 999px; background: {{ n.bg }}; display: flex; align-items: center; justify-content: center">
+<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ n.d }}"></path></svg>
+</span>
+<span>{{ n.label }}</span>
+</button>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+var HOLS = [["2027-01-18","MLK Day"],["2027-02-15","Presidents' Day"],["2027-05-31","Memorial Day"],["2027-06-18","Juneteenth"],["2027-07-05","July 4th"],["2027-09-06","Labor Day"],["2027-10-11","Indigenous Peoples' Day"],["2027-11-25","Thanksgiving"],["2027-12-24","Christmas"]];
+var DESTS = [
+  ["mex","Mexico City, Mexico",390,110,45,true,""],["sjo","San José, Costa Rica",510,120,50,true,""],["pwm","Portland, Maine",220,140,60,false,"winter"],
+  ["chs","Charleston, SC",210,150,60,false,""],["sju","San Juan, Puerto Rico",270,150,60,false,"storm"],["mia","Miami, FL",200,170,60,false,"storm"],
+  ["yul","Montréal, Canada",320,170,65,true,"winter"],["lis","Lisbon, Portugal",610,130,55,true,""],["kyo","Kyoto, Japan",1100,140,60,true,""]
+];
+var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var DAY = 86400000;
+var NAVY = "#293653", SKY = "#A9C7E8", TAN = "#EAD7BF", CARD = "#FFFCF7", PEACH = "#F4B9A5";
+function parse(s){ var p = s.split("-"); return Date.UTC(+p[0], +p[1]-1, +p[2]); }
+function fmt(t){ var d = new Date(t); return DOW[d.getUTCDay()] + ", " + MON[d.getUTCMonth()] + " " + d.getUTCDate(); }
+function money(n){ return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US"); }
+var HSET = {}, HNAME = {}; HOLS.forEach(function(h){ HSET[parse(h[0])] = 1; HNAME[parse(h[0])] = h[1]; });
+function ptoFor(a, b){ var n = 0; for (var t = a; t <= b; t += DAY) { var dw = new Date(t).getUTCDay(); if (dw > 0 && dw < 6 && !HSET[t]) n++; } return n; }
+var ACTS = {
+  relaxed: [["b","9:30 AM","Slow breakfast",0,"Hotel café","Nothing to bring"],["w","11:00 AM","Old town walk",1,"Main plaza","Comfortable shoes"],["r","1:00 PM","Downtime at the hotel",0,"Your room","Rest. No plans."],["d","6:30 PM","Dinner reservation",0,"Restaurant [NAME]","Reservation is under your name"]],
+  balanced: [["b","9:00 AM","Breakfast near the hotel",0,"Hotel café","Nothing to bring"],["w","10:30 AM","Old town walking tour",0,"Meet at the main plaza","Tickets are on your phone"],["l","12:30 PM","Lunch",0,"Near the plaza","Nothing to bring"],["u","2:00 PM","Museum (moved for rain)",1,"City museum","Tickets are on your phone"],["d","7:30 PM","Dinner reservation",0,"Restaurant [NAME]","Reservation is under your name"]],
+  active: [["b","8:00 AM","Breakfast",0,"Hotel café","Nothing to bring"],["w","9:00 AM","Old town walking tour",0,"Meet at the main plaza","Tickets are on your phone"],["m","11:00 AM","Market visit",1,"Central market","Small bills for vendors"],["l","12:30 PM","Lunch",0,"Central market","Nothing to bring"],["u","2:00 PM","Museum",1,"City museum","Tickets are on your phone"],["h","4:30 PM","Viewpoint hike",1,"Hill trailhead","Water and good shoes"],["d","7:30 PM","Dinner reservation",0,"Restaurant [NAME]","Reservation is under your name"]]
+};
+var MEALS = { b: 1, l: 1, d: 1, r: 1 };
+var BREAK = ["k","Midday","Break · 20 min of quiet time",0,"Anywhere calm","Water and a snack"];
+var PACE_DESC = { relaxed: "One or two main activities with lots of downtime.", balanced: "A steady day with breaks between activities.", active: "More activities with shorter gaps.", custom: "You set the limit. Meals don't count toward it." };
+var LANGS = { es: ["Spanish", "es"], pt: ["Portuguese", "pt-PT"], fr: ["French", "fr-CA"], ja: ["Japanese", "ja"], en: ["English", "en"] };
+var DEST_LANG = { mex: "es", sjo: "es", sju: "es", lis: "pt", yul: "fr", kyo: "ja" };
+var PHRASES = [
+  { en: "I need a quiet place for a few minutes.", es: "Necesito un lugar tranquilo por unos minutos.", pt: "Preciso de um lugar calmo durante alguns minutos.", fr: "J'ai besoin d'un endroit calme pendant quelques minutes.", ja: "数分間、静かな場所が必要です。" },
+  { en: "I have a food allergy to ___.", es: "Tengo alergia alimentaria a ___.", pt: "Tenho alergia alimentar a ___.", fr: "J'ai une allergie alimentaire à ___.", ja: "私は___の食物アレルギーがあります。" },
+  { en: "Could you please write that down?", es: "¿Me lo podría escribir, por favor?", pt: "Pode escrever isso, por favor?", fr: "Pourriez-vous l'écrire, s'il vous plaît ?", ja: "書いていただけますか？" },
+  { en: "I'm lost. Can you help me get to this address?", es: "Estoy perdido/a. ¿Me puede ayudar a llegar a esta dirección?", pt: "Estou perdido/a. Pode ajudar-me a chegar a esta morada?", fr: "Je suis perdu(e). Pouvez-vous m'aider à aller à cette adresse ?", ja: "道に迷いました。この住所への行き方を教えていただけますか？" }
+];
+var EMERG = { lis: ["112", "Police, fire and ambulance"], kyo: ["110 / 119", "Police / fire and ambulance"] };
+var TZ = { mex: "Mexico City time", sjo: "Costa Rica time", sju: "Atlantic time", lis: "Lisbon time", kyo: "Japan time" };
+var IMG = { hurry: "/_blob/093ea4a6a178a4e17ab6971aa221480d", taxi: "/_blob/d2c1de41bb2b80235655d9f5bb0dc914", plane: "/_blob/83ea39faa18b43f293ed6dde91aac1d7" };
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: "intro", pto: 12, len: 9, sel: null, planMode: "pick", range: null, calA: null, calB: null, view: null, dest: null, airport: "EWR", travelers: 1, dark: false, hc: false, readable: false, card: null, recap: false, packed: {}, rp: {}, mode: "set", budget: 2000, disrupt: false, toast: "",
+      items: [
+        { id: "f", name: "Flights (round trip)", amt: 260, st: "booked" },
+        { id: "h", name: "Hotel", amt: 960, st: "booked" },
+        { id: "c", name: "Rental car", amt: 210, st: "planned" },
+        { id: "food", name: "Food & local travel", amt: 420, st: "planned" },
+        { id: "t", name: "Walking tour", amt: 65, st: "actual" }
+      ],
+      checks: { a: true }, done: { b: true },
+      simple: false, reduced: false, quiet: false, textSize: 0, remind: "gentle", rt: { leave: true, pack: true, budget: false },
+      apply: true, prefs: { quiet: true, breaks: false, buffer: true, written: false, prep: false },
+      pace: "balanced", customMax: 3, low: false, guide: "depart", gdone: { "depart:0": true }, gopen: {} };
+  }
+  windows(L) {
+    var out = [];
+    HOLS.forEach(function(h) {
+      var hd = parse(h[0]), best = null;
+      for (var s = hd - (L - 1) * DAY; s <= hd; s += DAY) {
+        var pto = 0;
+        for (var i = 0; i < L; i++) { var t = s + i * DAY, dw = new Date(t).getUTCDay(); if (dw > 0 && dw < 6 && !HSET[t]) pto++; }
+        var sat = new Date(s).getUTCDay() === 6;
+        if (!best || pto < best.pto || (pto === best.pto && sat && !best.sat)) best = { start: s, pto: pto, sat: sat };
+      }
+      out.push({ key: h[0], hol: h[1], start: best.start, end: best.start + (L - 1) * DAY, pto: best.pto, month: new Date(best.start + 2 * DAY).getUTCMonth() });
+    });
+    return out;
+  }
+  renderVals() {
+    var self = this, s = this.state, set = function(o){ return function(){ self.setState(o); }; };
+    var flip = function(key, id){ return function(){ var o = Object.assign({}, self.state[key]); o[id] = !o[id]; var u = {}; u[key] = o; self.setState(u); }; };
+    var chip = function(on){ return { border: on ? NAVY : TAN, bg: on ? SKY : CARD, pressed: on ? "true" : "false" }; };
+    var box = function(on){ return { box: on ? NAVY : CARD, mark: on ? "✓" : "", strike: on ? "line-through" : "none", done: on ? "true" : "false" }; };
+    var pref = function(k){ return s.apply && s.prefs[k]; };
+    var L = s.len;
+
+    var wins = this.windows(L).filter(function(w){ return w.pto <= s.pto; })
+      .sort(function(a, b){ return (L / Math.max(b.pto, 0.5)) - (L / Math.max(a.pto, 0.5)) || a.start - b.start; }).slice(0, 4);
+    var best = wins[0] || null;
+    var range = s.range || (best ? { start: best.start, end: best.end } : { start: parse("2027-02-13"), end: parse("2027-02-21") });
+    var TD = Math.round((range.end - range.start) / DAY) + 1, rPto = ptoFor(range.start, range.end);
+    var cur = { start: range.start, end: range.end, pto: rPto };
+    var clearCal = { calA: null, calB: null, view: null };
+    var winItems = wins.map(function(w) {
+      var on = w.start === range.start && w.end === range.end;
+      return { label: fmt(w.start) + " – " + fmt(w.end), hol: w.hol, off: L + " days off", ptoTxt: w.pto + " PTO day" + (w.pto === 1 ? "" : "s"),
+        ratio: (L / Math.max(w.pto, 1)).toFixed(1) + "× value", border: on ? NAVY : TAN, pressed: on ? "true" : "false", pick: set(Object.assign({ range: { start: w.start, end: w.end } }, clearCal)) };
+    });
+    var today = new Date(); var t0 = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    var days = Math.round((cur.start - t0) / DAY);
+
+    var mon = new Date(range.start).getUTCMonth();
+    var all = DESTS.map(function(d){ return { d: d, total: d[2] + d[3] * (TD - 1) + d[4] * TD }; }).sort(function(x, y){ return x.total - y.total; });
+    all.forEach(function(x){ x.fits = x.total <= s.budget; });
+    var fit = all.filter(function(x){ return x.fits; }), over = all.filter(function(x){ return !x.fits; }).slice(0, 2);
+    var chosen = all.filter(function(x){ return x.d[0] === s.dest; })[0] || fit[0] || all[0];
+    var CD = chosen.d, dest = [CD[1], "", CD[5]];
+    var waiting = s.planMode === "pick" && s.calA != null && s.calB == null;
+    var places = waiting ? [] : fit.concat(over).map(function(x) {
+      var d = x.d, on = d[0] === CD[0];
+      var note = d[6] === "storm" && mon >= 5 && mon <= 10 ? "Hurricane season: watch the forecast and consider travel insurance." : (d[6] === "winter" && (mon >= 11 || mon <= 2) ? "Cold and snowy this time of year." : "");
+      return { name: d[1], doc: d[5] ? "Passport needed" : "No passport needed", total: "est. " + money(x.total), badge: x.fits ? "Fits budget" : money(x.total - s.budget) + " over",
+        badgeBg: x.fits ? SKY : PEACH, breakdown: "Flights from " + s.airport + " ~" + money(d[2]) + " · hotel " + money(d[3]) + "/night · " + money(d[4]) + "/day", note: note, hasNote: !!note,
+        border: on ? NAVY : TAN, pressed: on ? "true" : "false", pick: set({ dest: d[0] }) };
+    });
+
+    var view = s.view != null ? s.view : (new Date(range.start).getUTCFullYear() - 2027) * 12 + mon;
+    var vd = new Date(Date.UTC(2027, view, 1)), Y = vd.getUTCFullYear(), M = vd.getUTCMonth();
+    var dim = new Date(Date.UTC(Y, M + 1, 0)).getUTCDate();
+    var selA = s.calA != null ? s.calA : range.start, selB = s.calA != null ? s.calB : range.end;
+    var pickDay = function(t){ return function(){ var st = self.state;
+      if (st.calA != null && st.calB == null && t >= st.calA && (t - st.calA) / DAY < 21) self.setState({ calB: t, range: { start: st.calA, end: t } });
+      else self.setState({ calA: t, calB: null }); }; };
+    var cal = [];
+    for (var i = 0; i < vd.getUTCDay(); i++) cal.push({ blank: true, isDay: false });
+    for (var dd = 1; dd <= dim; dd++) {
+      var t = Date.UTC(Y, M, dd), past = t < t0, isEnd = t === selA || t === selB, inR = selB != null && t > selA && t < selB, hol = HNAME[t];
+      cal.push({ blank: false, isDay: true, num: dd, disabled: past, pressed: (isEnd || inR) ? "true" : "false", bg: isEnd ? NAVY : (inR ? SKY : "transparent"),
+        color: isEnd ? "#FFFFFF" : (past ? "#9A938A" : NAVY), weight: (isEnd || inR) ? 800 : 600, radius: isEnd ? "12px" : "8px", dot: hol ? "#D9B66F" : "transparent",
+        aria: fmt(t) + (hol ? ", " + hol : "") + (isEnd ? ", selected" : ""), pick: pickDay(t) });
+    }
+    var hols = HOLS.filter(function(h){ var t = parse(h[0]); return t >= range.start && t <= range.end; }).map(function(h){ return h[1]; });
+    var rangeLabel = waiting ? "First day off: " + fmt(s.calA) : fmt(range.start) + " – " + fmt(range.end);
+    var rangeSub = waiting ? "Now tap your last day off (up to 21 days)." : TD + " days · uses " + rPto + " PTO day" + (rPto === 1 ? "" : "s") + (hols.length ? " · includes " + hols.join(", ") : "") + (rPto > s.pto ? " · more than your " + s.pto + " PTO days" : "");
+    var stormNow = CD[6] === "storm" && mon >= 5 && mon <= 10, winterNow = CD[6] === "winter" && (mon >= 11 || mon <= 2);
+    var packDefs = [["clothes", TD > 7 ? "Clothes for 7 days + laundry kit" : "Clothes for " + TD + " days", ""], ["charge", "Phone charger and battery pack", ""], ["meds", "Medications in your carry-on", ""], ["id", CD[5] ? "Passport" : "REAL ID or passport", ""], ["rain", "Compact umbrella or rain jacket", "Rain in the forecast"]];
+    if (winterNow) packDefs.push(["warm", "Warm layers, hat and gloves", "Cold this time of year"]);
+    if (stormNow) packDefs.push(["ins", "Travel insurance details", "Hurricane season"]);
+    if (s.apply && s.prefs.quiet) packDefs.push(["ear", "Earplugs or noise-canceling headphones", "From your preferences"]);
+    if (s.apply && s.prefs.breaks) packDefs.push(["snack", "Snacks and a water bottle", "For your scheduled breaks"]);
+    var lg = DEST_LANG[CD[0]] || "en";
+    var ci2 = s.card;
+    var amtOf = function(it){ return it.id === "f" ? CD[2] : it.id === "h" ? CD[3] * (TD - 1) : it.id === "food" ? CD[4] * TD : it.amt; };
+
+    var sum = { planned: 0, booked: 0, actual: 0 };
+    s.items.forEach(function(it){ sum[it.st] += amtOf(it); });
+    var committed = sum.booked + sum.actual, rem = s.budget - committed;
+    var pct = function(n){ return Math.max(0, Math.min(100, n / s.budget * 100)).toFixed(1) + "%"; };
+    var NEXT = { planned: "booked", booked: "actual", actual: "planned" };
+    var PILL = { planned: [TAN, "Planned"], booked: [SKY, "Booked"], actual: [PEACH, "Spent"] };
+    var items = s.items.map(function(it) {
+      var p = PILL[it.st];
+      return { label: it.id === "h" ? "Hotel · " + (TD - 1) + " nights" : it.name, amtLabel: money(amtOf(it)), stLabel: p[1], pillBg: p[0],
+        cycle: function(){ self.setState({ items: self.state.items.map(function(x){ return x.id === it.id ? Object.assign({}, x, { st: NEXT[x.st] }) : x; }) }); } };
+    });
+    var quick = [["Food", 25], ["Transit", 12], ["Activity", 40]].map(function(q) {
+      return { label: q[0] + " $" + q[1], add: function(){ self.setState({ items: self.state.items.concat([{ id: "q" + Date.now(), name: q[0] + " (today)", amt: q[1], st: "actual" }]) }); } };
+    });
+
+    var checkDefs = [["a", dest[2] ? "Passport valid 6+ months past return" : "REAL ID or passport for your flight"], ["b", "Travel insurance covers delays"], ["c", "Emergency contacts saved offline"], ["d", "Itinerary shared with someone at home"]];
+    if (pref("prep")) checkDefs.push(["e", "Read the airport steps the day before"]);
+    var nDone = checkDefs.filter(function(c){ return s.checks[c[0]]; }).length;
+    var checks = checkDefs.map(function(c){ return Object.assign({ name: c[1], toggle: flip("checks", c[0]) }, box(!!s.checks[c[0]])); });
+
+    var acts;
+    if (s.pace === "custom") { var n = 0; acts = ACTS.active.filter(function(a){ if (MEALS[a[0]]) return true; n++; return n <= s.customMax; }); }
+    else acts = ACTS[s.pace].slice();
+    if (pref("breaks") && s.pace !== "relaxed") acts.splice(2, 0, BREAK);
+    var moved = 0;
+    if (s.low) acts = acts.filter(function(a){ if (a[3]) { moved++; return false; } return true; });
+    var plan = acts.map(function(a){ return Object.assign({ time: a[1], name: a[2], loc: a[4], act: a[5], toggle: flip("done", a[0]) }, box(!!s.done[a[0]])); });
+    var planDone = plan.filter(function(p){ return p.done === "true"; }).length;
+    var next = plan.filter(function(p){ return p.done !== "true"; })[0] || { name: "All done for today", time: "—", loc: "—", act: "Rest. You earned it.", toggle: function(){} };
+    var paces = [["relaxed","Relaxed"],["balanced","Balanced"],["active","Active"],["custom","Custom"]].map(function(p){ return Object.assign({ label: p[1], pick: set({ pace: p[0] }) }, chip(s.pace === p[0])); });
+
+    var leave = pref("buffer") ? "3:25 PM" : "3:40 PM";
+    var GUIDES = {
+      depart: ["Airport", IMG.hurry, [["Check in on the airline app","Check-in opens 24 hours before. Your boarding pass is saved in your travel pack."],["Leave for the airport by " + leave, pref("buffer") ? "This includes your extra travel time. A taxi takes about 25 min." : "A taxi takes about 25 min."],["Drop off checked bags","Skip this if you only have a carry-on. Have your ID ready at the counter."],["Go through security","Liquids in a clear bag and laptop out. Lanes at the far end are often quieter."],["Find your gate","Gate numbers show on airport screens and in the app about 2 hours before."],["Board when your group is called","Your group number is on your boarding pass."]]],
+      transfer: ["Transfer", IMG.taxi, [["Follow signs for ground transportation","Look for the taxi or rideshare symbol."],["Go to the official taxi stand","Skip anyone offering rides inside the terminal."],["Show the driver your hotel address","It's saved in your travel pack, in the local language too."],["Log the fare","Open Budget, then tap Log a purchase."]]],
+      hotel: ["Hotel check-in", IMG.plane, [["Have your ID and booking ready","The confirmation is in your travel pack."]].concat(pref("quiet") ? [["Ask for a quiet room","Away from elevators and ice machines. You set this in your preferences."]] : []).concat([["Ask for the Wi-Fi and checkout time","Checkout is usually 11 AM. You can ask about late checkout."],["Save your room number","Add it to your phone notes so you don't have to remember it."]])],
+      ret: ["Return trip", IMG.hurry, [["Pack the night before","Use your packing list. Leave chargers out until morning."],["Check out of the hotel","Return keys and look around the room one last time."],["Leave for the airport by " + leave,"Same timing rules as your first flight."],["Follow the airport steps","Open the Airport guide when you arrive."]]]
+    };
+    var G = GUIDES[s.guide], gk = s.guide;
+    var steps = G[2].map(function(st, i){
+      var id = gk + ":" + i, on = !!s.gdone[id], open = pref("written") ? !s.gopen[id] : !!s.gopen[id];
+      return Object.assign({ title: st[0], detail: st[1], toggle: flip("gdone", id), expand: flip("gopen", id), open: open ? "true" : "false", showDetail: open,
+        chev: open ? "−" : "+", moreLabel: (open ? "Hide details for " : "Show details for ") + st[0] }, box(on));
+    });
+    var gDone = steps.filter(function(x){ return x.done === "true"; }).length;
+    var ci = steps.findIndex(function(x){ return x.done !== "true"; });
+    var curStep = ci < 0 ? { num: "All steps done", title: "You're all set", detail: "Nice work. Pick another guide when you need it.", btn: "Start over", toggle: function(){ var o = Object.assign({}, self.state.gdone); G[2].forEach(function(x, i){ delete o[gk + ":" + i]; }); self.setState({ gdone: o }); } }
+      : { num: "Step " + (ci + 1) + " of " + steps.length, title: steps[ci].title, detail: steps[ci].detail, btn: "Done, next step", toggle: steps[ci].toggle };
+    var guideTabs = [["depart","Airport"],["transfer","Transfer"],["hotel","Hotel check-in"],["ret","Return trip"]].map(function(g){ return Object.assign({ label: g[1], pick: set({ guide: g[0] }) }, chip(s.guide === g[0])); });
+
+    var art = !s.quiet;
+    var reminderText = { gentle: "One gentle reminder 30 min before each activity", standard: "Reminders 60 and 15 min before each activity" }[s.remind] || "";
+    var types = [["leave","Leave-by"],["pack","Packing"],["budget","Budget"]].filter(function(t){ return s.rt[t[0]]; }).map(function(t){ return t[1].toLowerCase(); });
+    if (reminderText && types.length) reminderText += " · also " + types.join(", ") + ".";
+    else if (reminderText) reminderText += ".";
+
+    var sw = function(key, label, desc){ var on = !!s[key]; return { label: label, desc: desc, on: on ? "true" : "false", track: on ? NAVY : CARD, knob: on ? CARD : NAVY, pos: on ? "flex-end" : "flex-start", toggle: function(){ var u = {}; u[key] = !self.state[key]; self.setState(u); } }; };
+    var z = [1, 1.12, 1.25][s.textSize];
+
+    var tabs = [["home", "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"], ["plan", "Plan", "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"],
+      ["budget", "Budget", "M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M17 14h.01"], ["trip", "Trip", "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"],
+      ["safety", "Prep", "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"]];
+    var go = function(t){ return function(){ self.setState({ tab: t, toast: "" }); var m = document.querySelector("main"); if (m) m.scrollTop = 0; }; };
+    var nav = tabs.map(function(t){ var on = s.tab === t[0]; return { label: t[1], d: t[2], go: go(t[0]), current: on ? "page" : "false", weight: on ? 800 : 700, bg: on ? SKY : "transparent" }; });
+    var lens = [5, 7, 9, 11].map(function(n){ return Object.assign({ label: n + " days", pick: set(Object.assign({ len: n, range: null }, clearCal)) }, chip(n === L)); });
+    var isTrip = s.tab === "trip", isHome = s.tab === "home";
+
+    return {
+      isIntro: s.tab === "intro", modePick: s.planMode === "pick", modeFind: s.planMode === "find", setPick: set({ planMode: "pick" }), setFind: set({ planMode: "find" }),
+      pickBg: s.planMode === "pick" ? CARD : "transparent", findBg: s.planMode === "find" ? CARD : "transparent", pickPressed: s.planMode === "pick" ? "true" : "false", findPressed: s.planMode === "find" ? "true" : "false",
+      cal: cal, monthLabel: MONTHS[M] + " " + Y, prevMonth: set({ view: Math.max(-1, view - 1) }), nextMonth: set({ view: Math.min(11, view + 1) }),
+      rangeLabel: rangeLabel, rangeSub: rangeSub, places: places, noPlaces: waiting, placesSub: TD + " days · " + fit.length + " of " + DESTS.length + " places fit " + money(s.budget), startApp: go("setup"), isSetup: s.tab === "setup", goSetup: go("setup"), goHome: go("home"),
+      rootClass: [s.dark ? "dark" : "", s.hc ? "hc" : ""].join(" ").trim(), bodyFont: s.readable ? "'Atkinson Hyperlegible', Nunito, sans-serif" : "Nunito, system-ui, sans-serif",
+      airports: ["EWR", "JFK", "LGA", "PHL"].map(function(a){ return Object.assign({ label: a, pick: set({ airport: a }) }, chip(s.airport === a)); }),
+      travLabel: s.travelers === 1 ? "Just me" : s.travelers + " travelers", travLabelLong: s.travelers === 1 ? "Traveling with someone?" : "Traveling with " + (s.travelers - 1) + " other" + (s.travelers > 2 ? "s" : ""),
+      travDown: set({ travelers: Math.max(1, s.travelers - 1) }), travUp: set({ travelers: Math.min(6, s.travelers + 1) }), invite: set({ toast: "Invite link copied. Your travel buddy can see the plan and the budget." }),
+      splitLabel: s.travelers === 1 ? "Not split (just you)" : "Split " + s.travelers + " ways", shareLabel: money(Math.round((committed + sum.planned) / s.travelers)),
+      tz: TZ[CD[0]] || "Eastern time", addCal: set({ toast: "Trip added to your calendar (.ics file)." }), openRecap: set({ recap: true }),
+      pack: packDefs.map(function(p){ return Object.assign({ name: p[1], why: p[2], hasWhy: !!p[2], toggle: flip("packed", p[0]) }, box(!!s.packed[p[0]])); }),
+      packLabel: packDefs.filter(function(p){ return s.packed[p[0]]; }).length + " of " + packDefs.length,
+      docs: [["Flight", s.airport + " → " + CD[1].split(",")[0] + " · " + fmt(range.start), "[CODE]"], ["Hotel", (TD - 1) + " nights · check-in 3 PM", "[CODE]"], ["Walking tour", "Day 2 · 10:30 AM", "Tickets"]]
+        .concat(CD[5] ? [["Passport", "Expires [DATE] · reminder 9 months ahead", "Saved"]] : []).map(function(d){ return { title: d[0], sub: d[1], code: d[2] }; }),
+      langNote: lg === "en" ? "Shown in English for this trip." : "Shown in " + LANGS[lg][0] + " with English underneath.",
+      phrases: PHRASES.map(function(ph, i){ return { en: ph.en, open: set({ card: i }) }; }),
+      cardOpen: ci2 != null, cardLang: LANGS[lg][0], cardLangCode: LANGS[lg][1], cardLocal: ci2 != null ? PHRASES[ci2][lg] : "", cardEn: ci2 != null ? PHRASES[ci2].en : "", cardShowEn: lg !== "en", closeCard: set({ card: null }),
+      emNum: (EMERG[CD[0]] || ["911"])[0], emLabel: (EMERG[CD[0]] || ["", "Police, fire and ambulance"])[1],
+      embassy: CD[5] ? "U.S. Embassy or consulate: [ADDRESS] · [PHONE]" : "No embassy needed for this trip.", addIns: set({ toast: "In the real app, this opens your camera." }),
+      exportData: set({ toast: "Your data would download as a file." }), deleteData: set({ toast: "In the real app, this asks you to confirm before deleting anything." }), feedback: set({ toast: "Thanks! A feedback form would open here." }),
+      recapOpen: s.recap, closeRecap: set({ recap: false }), saveRecap: set({ recap: false, toast: "Recap saved. Your next estimates will use it." }),
+      recapDiff: rem >= 0 ? money(rem) + " under budget." : money(-rem) + " over budget.",
+      bigLabel: (function(){ var b = s.items.slice().sort(function(x, y){ return amtOf(y) - amtOf(x); })[0]; return (b.id === "h" ? "Hotel" : b.name) + " (" + money(amtOf(b)) + ")"; })(),
+      recapShare: s.travelers > 1 ? "Each person's share: " + money(Math.round(committed / s.travelers)) + "." : "Traveling solo this time.",
+      rpicks: [["down","More downtime"],["cheap","Cheaper hotel"],["longer","Longer trip"],["same","Nothing, it was great"]].map(function(r){ var on = !!s.rp[r[0]]; return { label: r[1], on: on ? "true" : "false", mark: on ? "✓ " : "", border: on ? NAVY : TAN, bg: on ? SKY : CARD, toggle: flip("rp", r[0]) }; }), startComfort: go("settings"), isHome: isHome, isPlan: s.tab === "plan", isBudget: s.tab === "budget", isTrip: isTrip, isSafety: s.tab === "safety", isSettings: s.tab === "settings", nav: nav,
+      homeFull: isHome && !s.simple, homeSimple: isHome && s.simple, showNextUp: (isHome || isTrip) && s.simple, tripFull: !s.simple,
+      goPlan: go("plan"), goBudget: go("budget"), goTrip: go("trip"), goSafety: go("safety"), goSettings: go("settings"),
+      gearBg: s.tab === "settings" ? SKY : CARD, gearBorder: s.tab === "settings" ? NAVY : TAN,
+      zoom: String(z), innerW: (350 / z).toFixed(2) + "px", showArt: art, showTips: !s.quiet, bob: s.reduced ? "" : "bob",
+      destName: dest[0], destDoc: dest[2] ? "Passport needed" : "No passport needed",
+      curDates: fmt(cur.start) + " – " + fmt(cur.end),
+      curOff: TD + " days off", curPto: rPto + " PTO days", tripDays: TD,
+      daysLabel: days <= 0 ? "here!" : days + " days away",
+      ptoLeftLabel: s.pto + " PTO days", pto: s.pto, len: L, lens: lens, wins: winItems, noWins: wins.length === 0,
+      ptoDown: set({ pto: Math.max(0, s.pto - 1) }), ptoUp: set({ pto: Math.min(40, s.pto + 1) }),
+      isSet: s.mode === "set", isOpen: s.mode === "open", setOpen: set({ mode: "open" }), setSet: set({ mode: "set" }),
+      openBg: s.mode === "open" ? CARD : "transparent", setBg: s.mode === "set" ? CARD : "transparent", openPressed: s.mode === "open" ? "true" : "false", setPressed: s.mode === "set" ? "true" : "false",
+      overArt: rem < 0 && art, underArt: rem >= 0 && art, remColor: rem < 0 ? "#A3261E" : NAVY,
+      remainingLabel: rem < 0 ? money(-rem) + " over" : money(rem) + " left",
+      remSub: sum.planned > rem ? "Planned costs would put you " + money(sum.planned - Math.max(rem, 0)) + " over" : "Room for everything planned",
+      barCommitted: pct(committed), barPlanned: pct(Math.min(sum.planned, Math.max(rem, 0))),
+      budgetLabel: money(s.budget), budDown: set({ budget: Math.max(100, s.budget - 100) }), budUp: set({ budget: s.budget + 100 }),
+      committedLabel: money(committed), plannedLabel: money(sum.planned), bookedLabel: money(sum.booked), actualLabel: money(sum.actual),
+      budgetTileLabel: s.mode === "set" ? (rem < 0 ? money(-rem) + " over" : money(rem) + " left") : money(committed) + " so far",
+      items: items, quick: quick, checks: checks, checksLabel: nDone + " of " + checkDefs.length,
+      dayPct: (2 / TD * 100).toFixed(1) + "%", plan: plan, next: next, todayDone: planDone + " of " + plan.length + " done",
+      paces: paces, paceDesc: PACE_DESC[s.pace], isCustom: s.pace === "custom", customMax: s.customMax,
+      maxDown: set({ customMax: Math.max(1, s.customMax - 1) }), maxUp: set({ customMax: Math.min(5, s.customMax + 1) }),
+      toggleLow: set({ low: !s.low }), lowPressed: s.low ? "true" : "false", lowBg: s.low ? "#FBE3DA" : CARD,
+      lowLabel: s.low ? "Low-energy day is on · tap to undo" : "Low-energy day: lighten today",
+      movedNote: s.low && moved > 0, movedText: moved + " optional " + (moved === 1 ? "activity" : "activities") + " moved to Day 3.",
+      transportText: pref("buffer") ? "Taxi about 12 min, roughly $14. Leave by 7:00 PM, which includes a 15 min buffer." : "Taxi about 12 min, roughly $14. Or the bus in 25 min for $2.",
+      showReminder: isTrip && !!reminderText, reminderText: reminderText,
+      guideTabs: guideTabs, guideName: G[0], gaHurry: G[1] === IMG.hurry, gaTaxi: G[1] === IMG.taxi, gaPlane: G[1] === IMG.plane, guideProg: gDone + " of " + steps.length, guidePct: (gDone / steps.length * 100).toFixed(1) + "%",
+      steps: steps, curStep: curStep, guideSimple: s.simple, guideFull: !s.simple, showFlight: s.guide === "depart",
+      saveGuide: set({ toast: G[0] + " guide saved for offline use." }),
+      disrupt: s.disrupt, disruptBtn: s.disrupt ? "Hide disruption planner" : "My plans changed",
+      toggleDisrupt: set({ disrupt: !s.disrupt }), fixDisrupt: set({ disrupt: false, toast: "Airport ride moved to 7:40 PM. Late checkout request drafted." }),
+      exportPack: set({ toast: "Travel pack saved: itinerary, budget and contacts, ready offline." }),
+      toast: !!s.toast, toastMsg: s.toast, closeToast: set({ toast: "" }),
+      switches: [sw("simple", "Simple mode", "Just the next activity: time, place and what to do."), sw("reduced", "Reduced motion", "Stops mascot animations and decorative movement."), sw("quiet", "Quiet interface", "Hides mascots and optional suggestions."), sw("dark", "Dark mode", "Darker colors that are easier on the eyes at night."), sw("hc", "High contrast", "Stronger colors and edges."), sw("readable", "Readable font", "Switches to Atkinson Hyperlegible, made for easy reading.")],
+      sizes: [["Default", "13px"], ["Large", "15px"], ["Larger", "17px"]].map(function(x, i){ return Object.assign({ label: x[0], fs: x[1], pick: set({ textSize: i }) }, chip(s.textSize === i)); }),
+      freqs: [["off","Off"],["gentle","Gentle"],["standard","Standard"]].map(function(f){ return Object.assign({ label: f[1], pick: set({ remind: f[0] }) }, chip(s.remind === f[0])); }),
+      freqDesc: { off: "No reminders. Everything stays in the app.", gentle: "One soft nudge 30 minutes before.", standard: "A heads-up at 60 minutes and again at 15." }[s.remind],
+      rtypes: [["leave","Leave-by times"],["pack","Packing"],["budget","Budget check-ins"]].map(function(t){ var on = !!s.rt[t[0]]; return { label: t[1], on: on ? "true" : "false", mark: on ? "✓ " : "", border: on ? NAVY : TAN, bg: on ? SKY : CARD, toggle: flip("rt", t[0]) }; }),
+      applySw: sw("apply", "", ""),
+      prefs: [["quiet","Quieter places"],["breaks","Scheduled breaks"],["buffer","Extra travel time"],["written","Written instructions"],["prep","Prepare in advance"]].map(function(p){ var on = !!s.prefs[p[0]]; return { label: p[1], on: on ? "true" : "false", mark: on ? "✓ " : "", border: on ? NAVY : TAN, bg: on ? SKY : CARD, toggle: flip("prefs", p[0]) }; })
+    };
+  }
+}
+</script>
+</body>
+</html>
