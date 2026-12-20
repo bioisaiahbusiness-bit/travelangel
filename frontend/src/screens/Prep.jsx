@@ -1,12 +1,16 @@
 import { useApp } from "../context.js";
-import { fmt } from "../logic.js";
+import { fmt, parse, time12 } from "../logic.js";
 import { Art, CheckRow } from "../components/ui.jsx";
 
 export default function Prep() {
-  const { s, d, ref, setUi, flip, toast } = useApp();
+  const { s, d, ref, set, setUi, flip, toast } = useApp();
   const lang = ref.languages[d.lang];
+  const legLine = (leg) => `${[leg.airline, leg.number].filter(Boolean).join(" ") || "Flight"} · ${leg.from.code} → ${leg.to.code} · ${fmt(parse(leg.date))}${leg.departTime ? ", " + time12(leg.departTime) : ""}`;
+  const flightDocs = d.trip
+    ? [["Flight there", legLine(d.trip.out), d.trip.confirmation || "Added"], ...(d.trip.ret ? [["Flight home", legLine(d.trip.ret), d.trip.confirmation || "Added"]] : [])]
+    : [["Flight", `${s.airport} → ${d.dest.name.split(",")[0]} · ${fmt(d.range.start)}`, "[CODE]"]];
   const docs = [
-    ["Flight", `${s.airport} → ${d.dest.name.split(",")[0]} · ${fmt(d.range.start)}`, "[CODE]"],
+    ...flightDocs,
     ["Hotel", `${d.TD - 1} nights · check-in 3 PM`, "[CODE]"],
     ["Walking tour", "Day 2 · 10:30 AM", "Tickets"],
     ...(d.dest.passport ? [["Passport", "Expires [DATE] · reminder 9 months ahead", "Saved"]] : []),
@@ -62,7 +66,35 @@ export default function Prep() {
           </div>
         ))}
       </div>
-      <p className="small">Forward confirmation emails to trips@[YOUR DOMAIN] and they'll show up here.</p>
+      <button className="btn btn-sm btn-dashed" onClick={() => setUi({ addFlight: true })}>+ Add a flight I booked</button>
+      {(s.trips || []).length > 0 && (
+        <>
+          <h2 className="h2">Your booked flights</h2>
+          <div className="list">
+            {s.trips.map((t) => {
+              const active = t.id === s.activeTripId;
+              return (
+                <div key={t.id} className="list-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 8, padding: "10px 0" }}>
+                  <span className="col" style={{ gap: 2 }}>
+                    <span style={{ fontSize: 14, fontWeight: 800 }}>{t.out.from.city} → {t.out.to.city}{active ? " · active trip" : ""}</span>
+                    <span className="small">{fmt(parse(t.out.date))}{t.ret ? ` – ${fmt(parse(t.ret.date))}` : " · one way"}{t.confirmation ? ` · ${t.confirmation}` : ""}</span>
+                  </span>
+                  <div className="grid2">
+                    {active
+                      ? <button className="btn btn-sm btn-outline" onClick={() => set({ activeTripId: null })}>Stop using</button>
+                      : <button className="btn btn-sm btn-primary" onClick={() => set({ activeTripId: t.id })}>Use this trip</button>}
+                    <button className="btn btn-sm btn-danger" onClick={() => {
+                      if (!window.confirm(`Remove your flight to ${t.out.to.city}?`)) return;
+                      set((prev) => ({ trips: prev.trips.filter((x) => x.id !== t.id), activeTripId: prev.activeTripId === t.id ? null : prev.activeTripId }));
+                    }}>Remove</button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+      <p className="small">Coming later: forward confirmation emails and they'll show up here.</p>
 
       <h2 className="h2">Phrase cards</h2>
       <p className="muted">Tap one to show it full screen to staff. {d.lang === "en" ? "Shown in English for this trip." : `Shown in ${lang.name} with English underneath.`}</p>

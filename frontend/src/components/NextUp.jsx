@@ -3,7 +3,7 @@ import { useApp } from "../context.js";
 /** Simple mode: just the next activity, with one big button. */
 export default function NextUp() {
   const { d, flip } = useApp();
-  const n = d.next || { name: "All done for today", time: "—", loc: "—", bring: "Rest. You earned it." };
+  const n = d.next || { name: d.name ? `All done for today, ${d.name}` : "All done for today", time: "—", loc: "—", bring: "Rest. You earned it." };
   return (
     <section className="hero col" style={{ padding: 20, gap: 10 }}>
       <span className="eyebrow" style={{ fontSize: 13, color: "var(--navy)" }}>Next up · {d.planDone} of {d.plan.length} done</span>

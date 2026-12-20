@@ -1,4 +1,5 @@
 import { useApp } from "../context.js";
+import { fmt, parse, time12 } from "../logic.js";
 import { Art, Box, Chip, MiniStepper } from "../components/ui.jsx";
 import NextUp from "../components/NextUp.jsx";
 
@@ -153,8 +154,17 @@ export default function Trip() {
           <div className="row" style={{ background: "var(--sky)", borderRadius: 16, padding: "10px 12px", gap: 10 }}>
             <Art src="/art/seal-seat.webp" alt="Pilot seal relaxing in an airplane seat" w={62} h={54} />
             <div className="col" style={{ gap: 2, fontSize: 13, lineHeight: 1.35 }}>
-              <span style={{ fontWeight: 800, fontSize: 14 }}>Flight home · seat 14A</span>
-              <span>Boards 6:10 PM. Gate shows about 2 hours before.</span>
+              {d.trip?.ret ? (
+                <>
+                  <span style={{ fontWeight: 800, fontSize: 14 }}>Flight home · {[d.trip.ret.airline, d.trip.ret.number].filter(Boolean).join(" ") || "your flight"}</span>
+                  <span>{fmt(parse(d.trip.ret.date))}{d.trip.ret.departTime ? `, departs ${time12(d.trip.ret.departTime)}` : ""} from {d.trip.ret.from.code}. Gate shows about 2 hours before.</span>
+                </>
+              ) : (
+                <>
+                  <span style={{ fontWeight: 800, fontSize: 14 }}>Flight home · seat 14A</span>
+                  <span>Boards 6:10 PM. Gate shows about 2 hours before. (Sample)</span>
+                </>
+              )}
             </div>
           </div>
         )}

@@ -35,6 +35,12 @@ export default function Settings() {
         <h1 className="h1">Comfort settings</h1>
         <p className="muted" style={{ fontSize: 14, lineHeight: 1.45 }}>Change these any time. You never need to share a diagnosis, and every setting here is free.</p>
       </div>
+      <section className="card col" style={{ gap: 6 }}>
+        <label htmlFor="first-name" className="label">Your first name (optional)</label>
+        <input id="first-name" className="text-input" value={s.firstName || ""} maxLength={30} autoComplete="given-name"
+          placeholder="So we can say hi" onChange={(e) => set({ firstName: e.target.value })} />
+        <span className="small">Used to personalize greetings and alerts. Leave it empty if you prefer.</span>
+      </section>
       <button className="btn btn-outline" onClick={() => go("setup")}>Edit travel basics</button>
 
       <section className="card col" style={{ padding: "4px 16px 14px" }}>

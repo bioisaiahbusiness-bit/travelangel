@@ -11,6 +11,13 @@ export const BASE_YEAR = 2027;
 
 export const parse = (s) => { const p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]); };
 export const fmt = (t) => { const d = new Date(t); return `${DOW[d.getUTCDay()]}, ${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; };
+/** "14:05" → "2:05 PM". */
+export const time12 = (hhmm) => {
+  const m = /^(\d{1,2}):(\d{2})/.exec(hhmm || "");
+  if (!m) return "";
+  const h = +m[1];
+  return `${h % 12 || 12}:${m[2]} ${h < 12 ? "AM" : "PM"}`;
+};
 export const money = (n) => (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US");
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
@@ -80,6 +87,7 @@ export const DEFAULT_STATE = {
   onboarded: false,
   pto: 12, len: 9, planMode: "pick", range: null, dest: null, airport: "EWR", home: null, travelers: 1,
   placesTab: "domestic", customDest: null, dismissedAlerts: {},
+  firstName: "", trips: [], activeTripId: null,
   mode: "set", budget: 2000,
   items: [
     { id: "f", name: "Flights (round trip)", amt: 260, st: "booked" },
@@ -115,7 +123,11 @@ export function derive(s, ui, ref) {
     .sort((a, b) => L / Math.max(b.pto, 0.5) - L / Math.max(a.pto, 0.5) || a.start - b.start)
     .slice(0, 4);
   const best = wins[0] || null;
-  const range = s.range || (best ? { start: best.start, end: best.end } : { start: parse("2027-02-13"), end: parse("2027-02-21") });
+  // A flight you booked elsewhere sets the trip's dates, place and starting airport.
+  const trip = (s.trips || []).find((x) => x.id === s.activeTripId) || null;
+  const range = trip
+    ? { start: parse(trip.out.date), end: trip.ret ? parse(trip.ret.date) : parse(trip.out.date) + (L - 1) * DAY }
+    : s.range || (best ? { start: best.start, end: best.end } : { start: parse("2027-02-13"), end: parse("2027-02-21") });
   const TD = Math.round((range.end - range.start) / DAY) + 1;
   const rPto = ptoFor(range.start, range.end, hset);
   const mon = new Date(range.start).getUTCMonth();
@@ -133,7 +145,12 @@ export function derive(s, ui, ref) {
     .sort((x, y) => x.total - y.total);
   all.forEach((x) => { x.fits = x.total <= s.budget; });
   const chosen = all.find((x) => x.d.id === s.dest) || all.find((x) => x.fits) || all[0];
-  const dest = chosen.d;
+  let dest = chosen.d;
+  if (trip) {
+    const known = ref.destinations.find((x) => x.airport === trip.out.to.code);
+    const base = known || { ...customDestination(trip.out.to), id: "booked" };
+    dest = { ...base, flight: estimateFare(trip.out.from, base) };
+  }
   const inTab = all.filter((x) => x.d.region === s.placesTab);
   const fit = inTab.filter((x) => x.fits);
   const over = inTab.filter((x) => !x.fits).slice(0, 2);
@@ -188,7 +205,8 @@ export function derive(s, ui, ref) {
   if (pref("breaks")) pack.push(["snack", "Snacks and a water bottle", "For your scheduled breaks"]);
 
   // Budget.
-  const amtOf = (it) => it.id === "f" ? dest.flight : it.id === "h" ? dest.hotel * (TD - 1) : it.id === "food" ? dest.daily * TD : it.amt;
+  const flightCost = trip && trip.price ? trip.price : dest.flight;
+  const amtOf = (it) => it.id === "f" ? flightCost : it.id === "h" ? dest.hotel * (TD - 1) : it.id === "food" ? dest.daily * TD : it.amt;
   const sum = { planned: 0, booked: 0, actual: 0 };
   s.items.forEach((it) => { sum[it.st] += amtOf(it); });
   const committed = sum.booked + sum.actual;
@@ -269,6 +287,7 @@ export function derive(s, ui, ref) {
 
   return {
     L, wins, range, TD, rPto, dest, home, places, waiting, fitCount: fit.length, tabCount: inTab.length,
+    trip, origin: trip ? trip.out.from.code : s.airport, name: (s.firstName || "").trim(),
     view, monthLabel: `${MONTHS[M]} ${Y}`, cal, rangeLabel, rangeSub,
     pack, packDone: pack.filter((p) => s.packed[p[0]]).length,
     sum, committed, rem, items, biggest, barCommitted: pct(committed), barPlanned: pct(Math.min(sum.planned, Math.max(rem, 0))),

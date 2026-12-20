@@ -28,6 +28,14 @@ export default function Plan() {
         <Art src="/art/seal-binoculars.webp" alt="Explorer seal looking through binoculars" w={80} h={112} bob />
       </div>
 
+      {d.trip && (
+        <section className="note-sky col" style={{ gap: 8 }}>
+          <span style={{ fontSize: 14, lineHeight: 1.4 }}>
+            <strong>You're using your booked flight to {d.trip.out.to.city}.</strong> Your trip companion, prep and alerts follow it, so choosing dates or places here won't change them.
+          </span>
+          <button className="btn btn-sm btn-outline" style={{ background: "var(--card)" }} onClick={() => set({ activeTripId: null })}>Plan a different trip instead</button>
+        </section>
+      )}
       <div role="group" aria-label="How to choose dates" className="seg">
         <button aria-pressed={s.planMode === "pick" ? "true" : "false"} onClick={() => set({ planMode: "pick" })}>Pick my days</button>
         <button aria-pressed={s.planMode === "find" ? "true" : "false"} onClick={() => set({ planMode: "find" })}>Find days for me</button>
@@ -141,7 +149,7 @@ export default function Plan() {
         </button>
       ))}
       {d.waiting && <p className="body">Pick your last day off to see places.</p>}
-      {!d.waiting && <FlightSearch />}
+      {!d.waiting && !d.trip && <FlightSearch />}
       <p className="small">Costs are sample estimates (flights, hotel, food and local travel). Live prices would come from travel APIs later. If you book through a link, we may earn a commission. It never changes the order.</p>
     </>
   );

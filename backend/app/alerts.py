@@ -10,14 +10,20 @@ from typing import List, Optional
 
 
 class Trip:
-    def __init__(self, origin: str, destination: str, depart_date: str, return_date: Optional[str]):
+    def __init__(self, origin: str, destination: str, depart_date: str, return_date: Optional[str],
+                 outbound_flight: Optional[str] = None, return_flight: Optional[str] = None):
         self.origin = origin
         self.destination = destination
         self.depart_date = depart_date
         self.return_date = return_date
+        # Flight numbers, when the traveler added a flight they booked. A real
+        # flight-status provider would look these up.
+        self.outbound_flight = outbound_flight
+        self.return_flight = return_flight
 
     def key(self) -> str:
-        return f"{self.origin}|{self.destination}|{self.depart_date}|{self.return_date or ''}"
+        return "|".join([self.origin, self.destination, self.depart_date, self.return_date or "",
+                         self.outbound_flight or "", self.return_flight or ""])
 
 
 class SampleAlertProvider:
@@ -34,7 +40,8 @@ class SampleAlertProvider:
                 "kind": "delay",
                 "severity": "medium",
                 "title": "Flight home delayed 3 hours",
-                "message": f"Your flight from {trip.destination} to {trip.origin} now leaves about 3 hours later. "
+                "message": f"Your flight {trip.return_flight + ' ' if trip.return_flight else ''}"
+                           f"from {trip.destination} to {trip.origin} now leaves about 3 hours later. "
                            "2 plans are affected: your airport ride and hotel checkout.",
                 "changes": [
                     "Airport ride at 4:40 PM → move to 7:40 PM",

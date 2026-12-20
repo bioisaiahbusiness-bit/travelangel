@@ -4,7 +4,7 @@ import { Art } from "./ui.jsx";
 
 /** A calm pop-up on the home screen when something changed with the trip. */
 export default function AlertPopup() {
-  const { s, alerts, set, setUi, go } = useApp();
+  const { s, d, alerts, set, setUi, go } = useApp();
   const alert = alerts.find((a) => !s.dismissedAlerts[a.id]);
   const firstButton = useRef(null);
 
@@ -36,7 +36,7 @@ export default function AlertPopup() {
             {alert.changes.map((c) => <div key={c}>{c}</div>)}
           </div>
         )}
-        <p className="small">Take a breath. Nothing changes until you choose.</p>
+        <p className="small">Take a breath{d.name ? `, ${d.name}` : ""}. Nothing changes until you choose.</p>
         <button ref={firstButton} className="btn btn-primary" onClick={review}>Review my plans</button>
         <div className="grid2">
           <button className="btn btn-sm btn-outline" onClick={() => setUi({ alertLater: true })}>Remind me later</button>

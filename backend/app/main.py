@@ -214,9 +214,12 @@ def airport_search(q: str = ""):
 
 
 @app.get("/api/trip/alerts")
-def trip_alerts(origin: str, destination: str, depart_date: str, return_date: Optional[str] = None):
+def trip_alerts(origin: str, destination: str, depart_date: str, return_date: Optional[str] = None,
+                outbound_flight: Optional[str] = None, return_flight: Optional[str] = None):
     """Disruptions for the traveler's trip. Sample alerts for now."""
-    trip = alerts.Trip(origin.upper(), destination.upper(), depart_date, return_date)
+    clean = lambda f: f.strip().upper()[:10] if f and f.strip() else None  # noqa: E731
+    trip = alerts.Trip(origin.upper(), destination.upper(), depart_date, return_date,
+                       clean(outbound_flight), clean(return_flight))
     p = alerts.provider()
     return {"source": p.name, "alerts": p.get_alerts(trip)}
 

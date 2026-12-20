@@ -11,7 +11,8 @@ This is the **first runnable version**. It's built from the screens in the "Trav
 - **Trip companion**: today's plan, pace, low-energy day, step-by-step guides (airport, transfer, hotel, return), disruption planner, trip recap
 - **Flight search** (on the Plan screen): real flights through Duffel, or made-up sample flights until you add a key
 - **Prep (Before you go)**: checklist, packing list, documents, phrase cards, emergency info, common scams
-- **Comfort settings** (always free): simple mode, reduced motion, quiet interface, dark mode, high contrast, readable font, text size, reminders, travel preferences, plus export or delete your data
+- **Add a flight I booked**: enter a flight you bought from an airline or another site, and the trip companion, prep, budget and alerts follow it
+- **Comfort settings** (always free): your first name (optional, for friendlier greetings), simple mode, reduced motion, quiet interface, dark mode, high contrast, readable font, text size, reminders, travel preferences, plus export or delete your data
 
 Your choices are **saved by the backend** in a database, so they're still there when you close and reopen the app.
 
@@ -194,6 +195,13 @@ Now **Search flights** asks Duffel. In test mode the flights are pretend ones fr
 - Airlines only sell about 11 months ahead, so trips further out show a message instead of flights.
 - There's no booking or payment yet. It only searches.
 
+## Flights you booked elsewhere, your name, and the logo
+
+- **Add a flight I booked:** on the Home screen (under Next trip) or the Prep screen. Enter the airports, airline, flight number, date and times, plus a flight home if you have one. The confirmation code and price paid are optional. Saving makes it your **active trip**: dates, destination, budget (it uses your price paid), prep, packing, reservations and alerts all follow it.
+- On **Prep → Your booked flights** you can switch which trip is active, stop using it, or remove it. On the Plan screen, "Plan a different trip instead" goes back to planning freely.
+- **Your first name:** Comfort settings → "Your first name (optional)". It's used in greetings and alerts, like "Hi, Isaiah!". Leave it empty and the app says "Hi there, traveler!"
+- **The Travel Angel logo** (top left) asks "Go to the welcome screen?" and then shows the opening screen. Nothing is deleted.
+
 ## Home airport, destinations and trip alerts
 
 - **Home airport:** in **Travel basics** (Comfort settings → Edit travel basics), tap a quick pick or type a city or code under "Fly from somewhere else?". Flight search and the sample price estimates start from it. Without a Duffel key the search covers about 130 major airports; with a key it covers every airport Duffel knows.
@@ -264,6 +272,7 @@ These buttons from the mockup are placeholders for now:
 |---|---|
 | Destinations, holidays, activities, phrases, plans | `backend/app/sample_data.py` |
 | The bundled airport list | `backend/app/airports.py` |
+| Booked flights form | `frontend/src/components/BookedFlightForm.jsx` |
 | Trip disruption alerts | `backend/app/alerts.py` (backend) and `frontend/src/components/AlertPopup.jsx` (the pop-up) |
 | Planning math (best windows, budget, packing list) | `frontend/src/logic.js` |
 | A screen | `frontend/src/screens/` (`Home.jsx`, `Plan.jsx`, `Budget.jsx`, `Trip.jsx`, `Prep.jsx`, `Settings.jsx`, …) |

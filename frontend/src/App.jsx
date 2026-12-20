@@ -12,6 +12,8 @@ import Trip from "./screens/Trip.jsx";
 import Prep from "./screens/Prep.jsx";
 import Settings from "./screens/Settings.jsx";
 import AlertPopup from "./components/AlertPopup.jsx";
+import BookedFlightForm from "./components/BookedFlightForm.jsx";
+import ConfirmDialog from "./components/ConfirmDialog.jsx";
 
 const TABS = [
   ["home", "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"],
@@ -22,7 +24,7 @@ const TABS = [
 ];
 
 const SCREENS = { home: Home, setup: Setup, plan: Plan, budget: Budget, trip: Trip, safety: Prep, settings: Settings };
-const INITIAL_UI = { tab: "home", calA: null, calB: null, view: null, card: null, recap: false, disrupt: false, toast: "", alertLater: false };
+const INITIAL_UI = { tab: "home", calA: null, calB: null, view: null, card: null, recap: false, disrupt: false, toast: "", alertLater: false, addFlight: false, confirmHome: false };
 
 export default function App() {
   const [ref, setRef] = useState(null);
@@ -83,9 +85,11 @@ export default function App() {
   // Check for disruptions (delays, cancellations) on the traveler's trip.
   const [alerts, setAlerts] = useState([]);
   const tripQuery = d ? {
-    origin: s.airport, destination: d.dest.airport,
+    origin: d.origin, destination: d.dest.airport,
     depart_date: new Date(d.range.start).toISOString().slice(0, 10),
     return_date: new Date(d.range.end).toISOString().slice(0, 10),
+    ...(d.trip?.out?.number ? { outbound_flight: d.trip.out.number } : {}),
+    ...(d.trip?.ret?.number ? { return_flight: d.trip.ret.number } : {}),
   } : null;
   const tripKey = tripQuery ? JSON.stringify(tripQuery) : "";
   useEffect(() => {
@@ -144,7 +148,9 @@ export default function App() {
       <div className="stage">
         <div className={rootClass} style={{ fontFamily: font }}>
           <header className="topbar">
-            <img src="/art/logo.webp" alt="Travel Angel" className="topbar-logo" />
+            <button className="logo-btn" onClick={() => setUi({ confirmHome: true })} aria-label="Travel Angel. Go to the welcome screen">
+              <img src="/art/logo.webp" alt="" className="topbar-logo" />
+            </button>
             <div className="row" style={{ gap: 6 }}>
               <span className="badge-gold">Sample data</span>
               <button className="icon-btn gear" onClick={() => go("settings")} aria-label="Comfort settings" aria-current={ui.tab === "settings" ? "page" : undefined}>
@@ -164,7 +170,17 @@ export default function App() {
 
           {ui.card != null && <PhraseCard />}
           {ui.recap && <Recap />}
-          {ui.tab === "home" && s.onboarded && !ui.alertLater && <AlertPopup />}
+          {ui.addFlight && <BookedFlightForm />}
+          {ui.tab === "home" && s.onboarded && !ui.alertLater && !ui.confirmHome && <AlertPopup />}
+          {ui.confirmHome && (
+            <ConfirmDialog
+              title="Go to the welcome screen?"
+              message="You'll see the opening screen again. Your trip, budget and settings stay saved."
+              confirmLabel="Yes, go to welcome"
+              onConfirm={() => { setUi({ confirmHome: false, addFlight: false, recap: false, card: null }); set({ onboarded: false }); }}
+              onCancel={() => setUi({ confirmHome: false })}
+            />
+          )}
 
           {ui.toast && (
             <div className="toast" role="status">

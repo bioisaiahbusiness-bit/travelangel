@@ -68,3 +68,13 @@ def test_every_destination_has_coordinates_and_fare():
     assert regions == {"domestic", "international"}
     for d in ref["destinations"]:
         assert d["lat"] is not None and airports.estimate_fare("EWR", d["airport"]) > 100
+
+
+def test_alerts_mention_booked_flight_number():
+    with TestClient(app) as c:
+        q = {"origin": "EWR", "destination": "LIS", "depart_date": "2027-03-01", "return_date": "2027-03-08",
+             "outbound_flight": "tp 202", "return_flight": "tp 201"}
+        alert = c.get("/api/trip/alerts", params=q).json()["alerts"][0]
+        plain = c.get("/api/trip/alerts", params={k: v for k, v in q.items() if "flight" not in k}).json()["alerts"][0]
+    assert "TP 201 from LIS to EWR" in alert["message"]
+    assert alert["id"] != plain["id"]
