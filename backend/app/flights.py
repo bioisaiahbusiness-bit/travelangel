@@ -8,6 +8,7 @@ The Duffel key stays here on the backend and is never sent to the app.
 import hashlib
 import os
 from datetime import date, datetime, timedelta, timezone
+from typing import Optional
 
 import httpx
 
@@ -85,7 +86,7 @@ def search_duffel(origin, destination, depart, ret, adults) -> list[dict]:
     return normalized[:MAX_OFFERS]
 
 
-def _iso_duration_label(value: str | None) -> str:
+def _iso_duration_label(value: Optional[str]) -> str:
     """Turns Duffel's "PT5H30M" (or "P1DT2H") into "5h 30m"."""
     if not value:
         return ""
@@ -150,7 +151,7 @@ def sample_offers(origin, destination, depart, ret, adults, base_price) -> list[
     return sorted(offers, key=lambda o: o["price"])
 
 
-def validate(origin: str, destination: str, depart: str, ret: str | None, adults: int) -> str | None:
+def validate(origin: str, destination: str, depart: str, ret: Optional[str], adults: int) -> Optional[str]:
     """Returns a plain-English problem, or None if the search looks fine."""
     for code in (origin, destination):
         if len(code) != 3 or not code.isalpha():

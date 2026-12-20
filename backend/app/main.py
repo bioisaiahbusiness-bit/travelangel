@@ -6,6 +6,7 @@ Then open http://localhost:8000/docs to try every endpoint in the browser.
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -110,7 +111,7 @@ class FlightSearchIn(BaseModel):
     origin: str
     destination: str
     depart_date: str
-    return_date: str | None = None
+    return_date: Optional[str] = None
     adults: int = 1
 
 
@@ -119,7 +120,7 @@ def _searches_used(db: Session) -> int:
     return row.count if row else 0
 
 
-def _searches_left(db: Session, plan: str) -> int | None:
+def _searches_left(db: Session, plan: str) -> Optional[int]:
     if plan == "plus":
         return None  # Unlimited.
     return max(flights.free_daily_limit() - _searches_used(db), 0)

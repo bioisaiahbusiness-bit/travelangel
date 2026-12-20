@@ -37,45 +37,58 @@ You'll use the **Terminal** app. To open it: press **Command (⌘) + Space**, ty
 
 In the steps below, copy each grey box, paste it into Terminal (⌘ + V), and press **Return**.
 
-### Step 1: Install Homebrew (one time only)
+Nothing here needs admin rights or Homebrew, so it works on a work Mac too.
 
-Homebrew is a free tool that installs other developer tools for you.
+### Step 1: Check Python and Git (one time only)
 
-```bash
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-- It may ask for your **Mac password**. When you type it, nothing shows on screen. That's normal. Type it and press Return.
-- When it finishes, it may print **"Next steps"** with two or three commands. Copy and run those too (they let Terminal find Homebrew).
-- Check it worked: `brew --version` should print a version number.
-
-### Step 2: Install Python, Node.js and Git (one time only)
-
-```bash
-brew install python node git
-```
-
-Check they worked (each should print a version number):
+Most Macs already have these (they come with Apple's Command Line Tools). Check:
 
 ```bash
 python3 --version
-node --version
 git --version
 ```
 
-### Step 3: Download the Travel Angel code (one time only)
+- If each prints a version number, you're set. **Python 3.9 or newer** works.
+- If a box pops up offering to install **Command Line Tools**, click **Install**. On a work Mac this may need IT's OK.
 
-This puts a `travelangel` folder in your home folder:
+### Step 2: Install Node.js without admin rights (one time only)
+
+First check if you already have it:
+
+```bash
+node --version
+```
+
+If that prints **v18** or higher, skip to step 3. If it says `command not found`, install Node into your own home folder with **nvm**, which needs no admin password:
+
+```bash
+touch ~/.zshrc
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+```
+
+**Close Terminal and open a new window**, then run:
+
+```bash
+nvm install --lts
+node --version
+```
+
+### Step 3: Get the Travel Angel code (one time only)
+
+**With GitHub Desktop (easiest):** choose **File → Clone Repository**, pick **travelangel**, and clone it into your home folder. To get updates later, open GitHub Desktop and click **Fetch origin**, then **Pull origin**.
+
+**Or in Terminal:**
 
 ```bash
 cd ~
 git clone https://github.com/bioisaiahbusiness-bit/travelangel.git
-cd travelangel
 ```
 
-If GitHub asks you to sign in, follow its prompts. (The repo is private, so it needs your account.)
+Then go into the folder (if you cloned somewhere else, use that folder instead):
 
-> Your newest code may be on a branch other than `main`. To see branches: `git branch -a`. To switch: `git checkout BRANCH-NAME`.
+```bash
+cd ~/travelangel
+```
 
 ### Step 4: Start the app
 
@@ -106,8 +119,10 @@ cd ~/travelangel
 | What you see | What to do |
 |---|---|
 | `permission denied: ./start-mac.sh` | Run `chmod +x start-mac.sh`, then try again. |
-| `command not found: brew` | Close Terminal, open a new one, and try again. If it still fails, rerun the "Next steps" commands Homebrew printed in step 1. |
-| `command not found: python3` or `npm` | Redo step 2. |
+| `command not found: python3` | Redo step 1. |
+| `command not found: npm`, `node` or `nvm` | Redo step 2, and remember to open a **new** Terminal window after installing nvm. |
+| `TypeError: unsupported operand type(s) for \|` | Your copy of the code is older than the Python 3.9 fix. Pull the latest code (step 3), then run `./start-mac.sh` again. |
+| `No such file or directory` when running `./start-mac.sh` | You're not in the travelangel folder. Run `cd ~/travelangel` (or wherever you cloned it) first. |
 | The app says **"Can't reach the backend"** | The Python part isn't running. Stop with Control + C and run `./start-mac.sh` again. Look in Terminal for red error text. |
 | `Address already in use` | The app is already running in another Terminal window. Close that window, or restart your Mac. |
 | You want a fresh start with no saved data | In the app, go to **Comfort settings → Delete all my data**. |
@@ -183,7 +198,7 @@ Now **Search flights** asks Duffel. In test mode the flights are pretend ones fr
 
 At first the app saves data in a simple file (`backend/travelangel.db`), so there's nothing to set up. When you want PostgreSQL:
 
-1. Download and install **Postgres.app** from https://postgresapp.com. Open it and click **Initialize**.
+1. Download and install **Postgres.app** from https://postgresapp.com. Open it and click **Initialize**. (Installing apps may need admin rights on a work Mac. The app works fine without PostgreSQL, so you can skip this.)
 2. Make a database for Travel Angel:
    ```bash
    /Applications/Postgres.app/Contents/Versions/latest/bin/createdb travelangel
