@@ -24,5 +24,7 @@ export const api = {
   deleteProfile: () => request("DELETE", "/api/profile"),
   exportUrl: "/api/profile/export",
   flightStatus: () => request("GET", "/api/flights/status"),
+  searchAirports: (q) => request("GET", "/api/airports/search?q=" + encodeURIComponent(q)),
+  tripAlerts: (q) => request("GET", "/api/trip/alerts?" + new URLSearchParams(q).toString()),
   searchFlights: (q) => request("POST", "/api/flights/search", q),
 };

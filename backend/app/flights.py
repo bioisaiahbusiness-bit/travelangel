@@ -15,6 +15,7 @@ import httpx
 from .db import BACKEND_DIR  # noqa: F401  (importing db loads backend/.env)
 
 DUFFEL_URL = "https://api.duffel.com/air/offer_requests"
+DUFFEL_PLACES_URL = "https://api.duffel.com/places/suggestions"
 DUFFEL_VERSION = "v2"
 MAX_OFFERS = 10
 
@@ -48,6 +49,49 @@ def _client() -> httpx.Client:
     return httpx.Client(timeout=40)
 
 
+def _headers() -> dict:
+    return {
+        "Authorization": f"Bearer {api_key()}",
+        "Duffel-Version": DUFFEL_VERSION,
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+    }
+
+
+def suggest_airports(query: str, limit: int = 8) -> list:
+    """Airports matching a city or code, from Duffel's place suggestions."""
+    try:
+        with _client() as client:
+            res = client.get(DUFFEL_PLACES_URL, params={"query": query}, headers=_headers())
+    except httpx.HTTPError as exc:
+        raise DuffelError("Couldn't reach Duffel.") from exc
+    if res.status_code >= 400:
+        raise DuffelError("Duffel airport search failed.")
+    out, seen = [], set()
+
+    def add(p, city_name=""):
+        code = p.get("iata_code")
+        if not code or code in seen:
+            return
+        seen.add(code)
+        out.append({
+            "code": code,
+            "city": p.get("city_name") or city_name or p.get("name", ""),
+            "name": p.get("name", ""),
+            "country": p.get("iata_country_code", ""),
+            "lat": p.get("latitude"),
+            "lon": p.get("longitude"),
+        })
+
+    for place in res.json().get("data") or []:
+        if place.get("type") == "airport":
+            add(place)
+        else:  # A city: list its airports.
+            for ap in place.get("airports") or []:
+                add(ap, place.get("name", ""))
+    return out[:limit]
+
+
 def search_duffel(origin, destination, depart, ret, adults) -> list[dict]:
     slices = [{"origin": origin, "destination": destination, "departure_date": depart}]
     if ret:
@@ -59,12 +103,7 @@ def search_duffel(origin, destination, depart, ret, adults) -> list[dict]:
             "cabin_class": "economy",
         }
     }
-    headers = {
-        "Authorization": f"Bearer {api_key()}",
-        "Duffel-Version": DUFFEL_VERSION,
-        "Accept": "application/json",
-        "Content-Type": "application/json",
-    }
+    headers = _headers()
     try:
         with _client() as client:
             res = client.post(DUFFEL_URL, params={"return_offers": "true"}, json=body, headers=headers)

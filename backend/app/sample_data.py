@@ -4,6 +4,7 @@ Everything here is placeholder content. Live prices, advisories and
 holidays would come from real travel APIs later. Text in [BRACKETS]
 marks a spot where real details still need to be filled in.
 """
+from . import airports
 
 # U.S. federal holidays used for the "Find days for me" planner (2027 sample year).
 HOLIDAYS = [
@@ -18,22 +19,75 @@ HOLIDAYS = [
     {"date": "2027-12-24", "name": "Christmas"},
 ]
 
-# Estimated costs in USD: round-trip flight, hotel per night, food + local travel per day.
+# Curated destinations, split into Domestic (U.S.) and International.
+# Costs are sample estimates in USD: hotel per night, food + local travel per day.
+# Sample flight prices are estimated from the distance to your home airport.
 # "airport" is the code used for flight search (Kyoto uses Osaka Kansai, KIX).
 # "season" flags a weather note: "storm" (hurricane season) or "winter".
+# "lang" picks the phrase-card language; "emergency" is the local emergency number.
+def _d(id, airport, name, region, hotel, daily, passport, season="", lang="en", tz="", emergency=None):
+    return {"id": id, "airport": airport, "name": name, "region": region, "hotel": hotel, "daily": daily,
+            "passport": passport, "season": season, "lang": lang, "tz": tz, "emergency": emergency}
+
+
+_EU = {"number": "112", "label": "Police, fire and ambulance"}
+
 DESTINATIONS = [
-    {"id": "mex", "airport": "MEX", "name": "Mexico City, Mexico", "flight": 390, "hotel": 110, "daily": 45, "passport": True, "season": ""},
-    {"id": "sjo", "airport": "SJO", "name": "San José, Costa Rica", "flight": 510, "hotel": 120, "daily": 50, "passport": True, "season": ""},
-    {"id": "pwm", "airport": "PWM", "name": "Portland, Maine", "flight": 220, "hotel": 140, "daily": 60, "passport": False, "season": "winter"},
-    {"id": "chs", "airport": "CHS", "name": "Charleston, SC", "flight": 210, "hotel": 150, "daily": 60, "passport": False, "season": ""},
-    {"id": "sju", "airport": "SJU", "name": "San Juan, Puerto Rico", "flight": 270, "hotel": 150, "daily": 60, "passport": False, "season": "storm"},
-    {"id": "mia", "airport": "MIA", "name": "Miami, FL", "flight": 200, "hotel": 170, "daily": 60, "passport": False, "season": "storm"},
-    {"id": "yul", "airport": "YUL", "name": "Montréal, Canada", "flight": 320, "hotel": 170, "daily": 65, "passport": True, "season": "winter"},
-    {"id": "lis", "airport": "LIS", "name": "Lisbon, Portugal", "flight": 610, "hotel": 130, "daily": 55, "passport": True, "season": ""},
-    {"id": "kyo", "airport": "KIX", "name": "Kyoto, Japan", "flight": 1100, "hotel": 140, "daily": 60, "passport": True, "season": ""},
+    # Domestic
+    _d("mia", "MIA", "Miami, FL", "domestic", 170, 60, False, "storm"),
+    _d("mco", "MCO", "Orlando, FL", "domestic", 140, 55, False, "storm"),
+    _d("chs", "CHS", "Charleston, SC", "domestic", 150, 60, False, "storm"),
+    _d("sav", "SAV", "Savannah, GA", "domestic", 140, 55, False, "storm"),
+    _d("msy", "MSY", "New Orleans, LA", "domestic", 150, 60, False, "storm", tz="Central time"),
+    _d("bna", "BNA", "Nashville, TN", "domestic", 160, 60, False, tz="Central time"),
+    _d("aus", "AUS", "Austin, TX", "domestic", 150, 55, False, tz="Central time"),
+    _d("ord", "ORD", "Chicago, IL", "domestic", 160, 60, False, "winter", tz="Central time"),
+    _d("dca", "DCA", "Washington, DC", "domestic", 180, 60, False),
+    _d("bos", "BOS", "Boston, MA", "domestic", 190, 65, False, "winter"),
+    _d("pwm", "PWM", "Portland, Maine", "domestic", 140, 60, False, "winter"),
+    _d("den", "DEN", "Denver, CO", "domestic", 150, 60, False, "winter", tz="Mountain time"),
+    _d("phx", "PHX", "Phoenix and Scottsdale, AZ", "domestic", 140, 55, False, tz="Arizona time"),
+    _d("las", "LAS", "Las Vegas, NV", "domestic", 120, 65, False, tz="Pacific time"),
+    _d("san", "SAN", "San Diego, CA", "domestic", 170, 60, False, tz="Pacific time"),
+    _d("lax", "LAX", "Los Angeles, CA", "domestic", 180, 65, False, tz="Pacific time"),
+    _d("sfo", "SFO", "San Francisco, CA", "domestic", 200, 70, False, tz="Pacific time"),
+    _d("sea", "SEA", "Seattle, WA", "domestic", 170, 65, False, tz="Pacific time"),
+    _d("hnl", "HNL", "Honolulu, HI", "domestic", 220, 70, False, tz="Hawaii time"),
+    _d("sju", "SJU", "San Juan, Puerto Rico", "domestic", 150, 60, False, "storm", "es", "Atlantic time"),
+    # International
+    _d("mex", "MEX", "Mexico City, Mexico", "international", 110, 45, True, lang="es", tz="Mexico City time"),
+    _d("cun", "CUN", "Cancún, Mexico", "international", 160, 55, True, "storm", "es", "Cancún time"),
+    _d("puj", "PUJ", "Punta Cana, Dominican Republic", "international", 170, 55, True, "storm", "es", "Atlantic time"),
+    _d("sjo", "SJO", "San José, Costa Rica", "international", 120, 50, True, lang="es", tz="Costa Rica time"),
+    _d("ctg", "CTG", "Cartagena, Colombia", "international", 110, 45, True, lang="es", tz="Colombia time",
+       emergency={"number": "123", "label": "Police, fire and ambulance"}),
+    _d("yul", "YUL", "Montréal, Canada", "international", 170, 65, True, "winter", "fr"),
+    _d("yvr", "YVR", "Vancouver, Canada", "international", 190, 65, True, tz="Pacific time"),
+    _d("lhr", "LHR", "London, UK", "international", 210, 70, True, tz="UK time",
+       emergency={"number": "999 / 112", "label": "Police, fire and ambulance"}),
+    _d("dub", "DUB", "Dublin, Ireland", "international", 180, 65, True, tz="Irish time",
+       emergency={"number": "112 / 999", "label": "Police, fire and ambulance"}),
+    _d("cdg", "CDG", "Paris, France", "international", 200, 70, True, lang="fr", tz="Central European time", emergency=_EU),
+    _d("ams", "AMS", "Amsterdam, Netherlands", "international", 190, 65, True, tz="Central European time", emergency=_EU),
+    _d("bcn", "BCN", "Barcelona, Spain", "international", 160, 60, True, lang="es", tz="Central European time", emergency=_EU),
+    _d("mad", "MAD", "Madrid, Spain", "international", 140, 55, True, lang="es", tz="Central European time", emergency=_EU),
+    _d("lis", "LIS", "Lisbon, Portugal", "international", 130, 55, True, lang="pt", tz="Lisbon time", emergency=_EU),
+    _d("fco", "FCO", "Rome, Italy", "international", 170, 60, True, lang="it", tz="Central European time", emergency=_EU),
+    _d("ath", "ATH", "Athens, Greece", "international", 130, 50, True, tz="Greek time", emergency=_EU),
+    _d("kef", "KEF", "Reykjavík, Iceland", "international", 210, 80, True, "winter", tz="Iceland time", emergency=_EU),
+    _d("hnd", "HND", "Tokyo, Japan", "international", 150, 60, True, lang="ja", tz="Japan time",
+       emergency={"number": "110 / 119", "label": "Police / fire and ambulance"}),
+    _d("kyo", "KIX", "Kyoto, Japan", "international", 140, 60, True, lang="ja", tz="Japan time",
+       emergency={"number": "110 / 119", "label": "Police / fire and ambulance"}),
+    _d("icn", "ICN", "Seoul, South Korea", "international", 130, 55, True, tz="Korea time",
+       emergency={"number": "112 / 119", "label": "Police / fire and ambulance"}),
+    _d("bkk", "BKK", "Bangkok, Thailand", "international", 80, 35, True, tz="Thailand time",
+       emergency={"number": "191 / 1669", "label": "Police / ambulance"}),
 ]
 
-AIRPORTS = ["EWR", "JFK", "LGA", "PHL"]
+# Popular home airports shown as quick picks; you can search for any other.
+
+QUICK_AIRPORTS = ["EWR", "JFK", "LGA", "PHL"]
 
 
 def _act(id, time, name, optional, loc, bring):
@@ -84,14 +138,16 @@ LANGUAGES = {
     "pt": {"name": "Portuguese", "code": "pt-PT"},
     "fr": {"name": "French", "code": "fr-CA"},
     "ja": {"name": "Japanese", "code": "ja"},
+    "it": {"name": "Italian", "code": "it"},
     "en": {"name": "English", "code": "en"},
 }
 
-DESTINATION_LANGUAGE = {"mex": "es", "sjo": "es", "sju": "es", "lis": "pt", "yul": "fr", "kyo": "ja"}
+DESTINATION_LANGUAGE = {d["id"]: d["lang"] for d in DESTINATIONS if d["lang"] != "en"}
 
 PHRASES = [
     {
         "en": "I need a quiet place for a few minutes.",
+        "it": "Ho bisogno di un posto tranquillo per qualche minuto.",
         "es": "Necesito un lugar tranquilo por unos minutos.",
         "pt": "Preciso de um lugar calmo durante alguns minutos.",
         "fr": "J'ai besoin d'un endroit calme pendant quelques minutes.",
@@ -99,6 +155,7 @@ PHRASES = [
     },
     {
         "en": "I have a food allergy to ___.",
+        "it": "Ho un'allergia alimentare a ___.",
         "es": "Tengo alergia alimentaria a ___.",
         "pt": "Tenho alergia alimentar a ___.",
         "fr": "J'ai une allergie alimentaire à ___.",
@@ -106,6 +163,7 @@ PHRASES = [
     },
     {
         "en": "Could you please write that down?",
+        "it": "Potrebbe scriverlo, per favore?",
         "es": "¿Me lo podría escribir, por favor?",
         "pt": "Pode escrever isso, por favor?",
         "fr": "Pourriez-vous l'écrire, s'il vous plaît ?",
@@ -113,6 +171,7 @@ PHRASES = [
     },
     {
         "en": "I'm lost. Can you help me get to this address?",
+        "it": "Mi sono perso/a. Può aiutarmi ad arrivare a questo indirizzo?",
         "es": "Estoy perdido/a. ¿Me puede ayudar a llegar a esta dirección?",
         "pt": "Estou perdido/a. Pode ajudar-me a chegar a esta morada?",
         "fr": "Je suis perdu(e). Pouvez-vous m'aider à aller à cette adresse ?",
@@ -121,18 +180,9 @@ PHRASES = [
 ]
 
 # Emergency numbers that differ from 911.
-EMERGENCY = {
-    "lis": {"number": "112", "label": "Police, fire and ambulance"},
-    "kyo": {"number": "110 / 119", "label": "Police / fire and ambulance"},
-}
+EMERGENCY = {d["id"]: d["emergency"] for d in DESTINATIONS if d["emergency"]}
 
-TIME_ZONES = {
-    "mex": "Mexico City time",
-    "sjo": "Costa Rica time",
-    "sju": "Atlantic time",
-    "lis": "Lisbon time",
-    "kyo": "Japan time",
-}
+TIME_ZONES = {d["id"]: d["tz"] for d in DESTINATIONS if d["tz"]}
 
 # Freemium plans. Accessibility (comfort) settings are always free.
 # Which extras go into Angel Plus is still to be decided.
@@ -160,11 +210,19 @@ PLANS = [
 ]
 
 
+def _destinations_with_coords():
+    out = []
+    for d in DESTINATIONS:
+        ap = airports.find(d["airport"])
+        out.append({**d, "lat": ap["lat"], "lon": ap["lon"], "country": ap["country"]})
+    return out
+
+
 def reference():
     return {
         "holidays": HOLIDAYS,
-        "destinations": DESTINATIONS,
-        "airports": AIRPORTS,
+        "destinations": _destinations_with_coords(),
+        "airports": [airports.find(c) for c in QUICK_AIRPORTS],
         "activities": ACTIVITIES,
         "mealIds": MEAL_IDS,
         "breakActivity": BREAK_ACTIVITY,

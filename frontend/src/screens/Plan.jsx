@@ -1,12 +1,13 @@
 import { useApp } from "../context.js";
-import { DAY, fmt, money } from "../logic.js";
+import { DAY, customDestination, fmt, money } from "../logic.js";
 import { Art, Chip, MiniStepper, Stepper } from "../components/ui.jsx";
 import FlightSearch from "../components/FlightSearch.jsx";
+import AirportSearch from "../components/AirportSearch.jsx";
 
 const CLEAR_CAL = { calA: null, calB: null, view: null };
 
 export default function Plan() {
-  const { s, ui, d, ref, set, setUi } = useApp();
+  const { s, ui, d, set, setUi } = useApp();
 
   const pickDay = (t) => {
     if (ui.calA != null && ui.calB == null && t >= ui.calA && (t - ui.calA) / DAY < 21) {
@@ -112,13 +113,22 @@ export default function Plan() {
 
       <div className="col" style={{ gap: 2 }}>
         <h2 className="h2">Places that fit</h2>
-        <span className="muted">{d.TD} days · {d.fitCount} of {ref.destinations.length} places fit {money(s.budget)}</span>
+        <span className="muted">{d.TD} days · {d.fitCount} of {d.tabCount} {s.placesTab} places fit {money(s.budget)}</span>
       </div>
+      <div role="group" aria-label="Where to look" className="seg">
+        <button aria-pressed={s.placesTab === "domestic" ? "true" : "false"} onClick={() => set({ placesTab: "domestic" })}>Domestic</button>
+        <button aria-pressed={s.placesTab === "international" ? "true" : "false"} onClick={() => set({ placesTab: "international" })}>International</button>
+      </div>
+      <AirportSearch label="Or search any destination" placeholder="City or airport, like Rome or FCO" exclude={s.airport}
+        onPick={(a) => {
+          const cd = customDestination(a);
+          set({ customDest: cd, dest: "custom", placesTab: cd.region });
+        }} />
       {d.places.map((pl) => (
         <button key={pl.id} className="select-card" aria-pressed={pl.selected ? "true" : "false"} onClick={() => set({ dest: pl.id })}>
           <div className="row between" style={{ alignItems: "flex-start", gap: 8, width: "100%" }}>
             <div className="col" style={{ gap: 2 }}>
-              <span style={{ fontWeight: 800, fontSize: 16 }}>{pl.name}</span>
+              <span style={{ fontWeight: 800, fontSize: 16 }}>{pl.name}{pl.custom ? " · your search" : ""}</span>
               <span className="muted">{pl.doc}</span>
             </div>
             <div className="col" style={{ alignItems: "flex-end", gap: 4 }}>

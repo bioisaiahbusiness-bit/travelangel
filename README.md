@@ -4,9 +4,9 @@ A travel planning and trip companion app, with plush aviation-themed seal and ai
 
 This is the **first runnable version**. It's built from the screens in the "Travel Angel prototype" Claude Design mockup:
 
-- **Welcome** and **Travel basics** (home airport, PTO days, budget, who's traveling)
-- **Home**: next trip, days away, quick tiles
-- **Plan**: pick dates on a calendar, or let the app find the best holiday windows for your PTO, then see places that fit your budget
+- **Welcome** and **Travel basics**: home airport (search any city or airport), PTO days, budget, who's traveling
+- **Home**: next trip, days away, quick tiles, and a calm pop-up if something changes with your trip (sample alerts for now)
+- **Plan**: pick dates on a calendar, or let the app find the best holiday windows for your PTO, then see places that fit your budget. 41 popular places in **Domestic** and **International** tabs, plus a search for any destination
 - **Budget**: set or open budget, with planned, booked and spent costs, splitting with travel buddies, and quick "log a purchase" buttons
 - **Trip companion**: today's plan, pace, low-energy day, step-by-step guides (airport, transfer, hotel, return), disruption planner, trip recap
 - **Flight search** (on the Plan screen): real flights through Duffel, or made-up sample flights until you add a key
@@ -194,6 +194,13 @@ Now **Search flights** asks Duffel. In test mode the flights are pretend ones fr
 - Airlines only sell about 11 months ahead, so trips further out show a message instead of flights.
 - There's no booking or payment yet. It only searches.
 
+## Home airport, destinations and trip alerts
+
+- **Home airport:** in **Travel basics** (Comfort settings → Edit travel basics), tap a quick pick or type a city or code under "Fly from somewhere else?". Flight search and the sample price estimates start from it. Without a Duffel key the search covers about 130 major airports; with a key it covers every airport Duffel knows.
+- **Destinations:** the Plan screen shows popular places in **Domestic** (U.S., including Puerto Rico and Hawaii) and **International** tabs. To go somewhere else, use "Or search any destination". Hotel and daily costs for searched places are typical estimates.
+- **Sample prices** for flights are estimated from the distance between your home airport and the destination. Real prices come from **Search flights**.
+- **Trip alerts:** when something changes with your trip, a pop-up appears on the Home screen. Choose **Review my plans** to open the disruption planner, **Remind me later** to hide it until you next open the app, or **Dismiss** to hide that alert for good. For now the alert is a pretend delay labeled "Sample alert". Real alerts need a flight-status service, which can be added later.
+
 ## Switching to PostgreSQL (when you're ready)
 
 At first the app saves data in a simple file (`backend/travelangel.db`), so there's nothing to set up. When you want PostgreSQL:
@@ -228,6 +235,8 @@ Data saved in the old file doesn't move over by itself. Use **Export my data** f
 | DELETE | `/api/profile` | Deletes everything |
 | GET | `/api/flights/status` | Whether a Duffel key is set, and searches left today |
 | POST | `/api/flights/search` | Searches flights (Duffel, the saved copy, or sample flights) |
+| GET | `/api/airports/search?q=` | Finds airports by city or code (Duffel when a key is set, else the bundled list) |
+| GET | `/api/trip/alerts` | Disruptions for your trip (sample alerts for now) |
 
 ---
 
@@ -246,6 +255,7 @@ These buttons from the mockup are placeholders for now:
 - Save a guide offline, Travel pack PDF, Add to calendar
 - Insurance card photo, Send feedback
 - Booking flights, and live hotel prices, weather and advisories (they need more travel APIs)
+- Real disruption alerts: the pop-up uses a pretend delay labeled "Sample alert". A flight-status service can plug into `backend/app/alerts.py` later
 - Accounts and sign-in (right now there's one local traveler)
 
 ## Where to change things
@@ -253,6 +263,8 @@ These buttons from the mockup are placeholders for now:
 | To change… | Edit… |
 |---|---|
 | Destinations, holidays, activities, phrases, plans | `backend/app/sample_data.py` |
+| The bundled airport list | `backend/app/airports.py` |
+| Trip disruption alerts | `backend/app/alerts.py` (backend) and `frontend/src/components/AlertPopup.jsx` (the pop-up) |
 | Planning math (best windows, budget, packing list) | `frontend/src/logic.js` |
 | A screen | `frontend/src/screens/` (`Home.jsx`, `Plan.jsx`, `Budget.jsx`, `Trip.jsx`, `Prep.jsx`, `Settings.jsx`, …) |
 | Colors and styles | `frontend/src/styles.css` |

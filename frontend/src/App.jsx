@@ -11,6 +11,7 @@ import Budget from "./screens/Budget.jsx";
 import Trip from "./screens/Trip.jsx";
 import Prep from "./screens/Prep.jsx";
 import Settings from "./screens/Settings.jsx";
+import AlertPopup from "./components/AlertPopup.jsx";
 
 const TABS = [
   ["home", "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"],
@@ -21,7 +22,7 @@ const TABS = [
 ];
 
 const SCREENS = { home: Home, setup: Setup, plan: Plan, budget: Budget, trip: Trip, safety: Prep, settings: Settings };
-const INITIAL_UI = { tab: "home", calA: null, calB: null, view: null, card: null, recap: false, disrupt: false, toast: "" };
+const INITIAL_UI = { tab: "home", calA: null, calB: null, view: null, card: null, recap: false, disrupt: false, toast: "", alertLater: false };
 
 export default function App() {
   const [ref, setRef] = useState(null);
@@ -49,16 +50,51 @@ export default function App() {
   useEffect(load, []);
 
   // Save changes to the backend half a second after the last change.
+  const pending = useRef(null);
   useEffect(() => {
     if (!loaded.current || !s) return;
     if (skipSave.current) { skipSave.current = false; return; }
+    pending.current = s;
     const timer = setTimeout(() => {
+      pending.current = null;
       api.saveProfile(s).then(() => setSaveError(false)).catch(() => setSaveError(true));
     }, 500);
     return () => clearTimeout(timer);
   }, [s]);
 
+  // If the page closes or reloads before that, save right away.
+  useEffect(() => {
+    const flush = () => {
+      if (!pending.current) return;
+      fetch("/api/profile", {
+        method: "PUT", keepalive: true, headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: pending.current }),
+      }).catch(() => {});
+      pending.current = null;
+    };
+    const onHide = () => { if (document.visibilityState === "hidden") flush(); };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onHide);
+    return () => { window.removeEventListener("pagehide", flush); document.removeEventListener("visibilitychange", onHide); };
+  }, []);
+
   const d = useMemo(() => (s && ref ? derive(s, ui, ref) : null), [s, ui, ref]);
+
+  // Check for disruptions (delays, cancellations) on the traveler's trip.
+  const [alerts, setAlerts] = useState([]);
+  const tripQuery = d ? {
+    origin: s.airport, destination: d.dest.airport,
+    depart_date: new Date(d.range.start).toISOString().slice(0, 10),
+    return_date: new Date(d.range.end).toISOString().slice(0, 10),
+  } : null;
+  const tripKey = tripQuery ? JSON.stringify(tripQuery) : "";
+  useEffect(() => {
+    if (!tripQuery) return;
+    let cancelled = false;
+    api.tripAlerts(tripQuery).then((r) => { if (!cancelled) setAlerts(r.alerts); }).catch(() => {});
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tripKey]);
 
   // Messages at the bottom disappear on their own after 5 seconds.
   useEffect(() => {
@@ -97,7 +133,7 @@ export default function App() {
     setUiState(INITIAL_UI);
   };
 
-  const ctx = { s, ui, d, ref, plan, set, setUi, flip, toast, go, resetAll };
+  const ctx = { s, ui, d, ref, plan, alerts, set, setUi, flip, toast, go, resetAll };
   const Screen = SCREENS[ui.tab] || Home;
   const zoom = [1, 1.12, 1.25][s.textSize];
   const rootClass = ["app", s.dark ? "dark" : "", s.hc ? "hc" : ""].join(" ").trim();
@@ -128,6 +164,7 @@ export default function App() {
 
           {ui.card != null && <PhraseCard />}
           {ui.recap && <Recap />}
+          {ui.tab === "home" && s.onboarded && !ui.alertLater && <AlertPopup />}
 
           {ui.toast && (
             <div className="toast" role="status">

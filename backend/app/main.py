@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from . import flights, sample_data
+from . import airports, alerts, flights, sample_data
 from .db import Base, engine, get_db
 from .models import FlightCache, Profile, SearchUsage
 
@@ -152,8 +152,7 @@ def flight_search(body: FlightSearchIn, db: Session = Depends(get_db)):
 
     # No Duffel key yet: made-up flights, clearly labeled.
     if not flights.api_key():
-        ref = {d["airport"]: d for d in sample_data.DESTINATIONS}
-        base = ref.get(dest, {}).get("flight", 350)
+        base = airports.estimate_fare(origin, dest)
         return {
             "mode": "sample",
             "message": "These are made-up sample flights. Flight search needs a Duffel key to show real ones (see the README).",
@@ -198,6 +197,28 @@ def flight_search(body: FlightSearchIn, db: Session = Depends(get_db)):
     db.commit()
     return {"mode": mode, "message": "", "offers": offers, "cached": False,
             "searchesLeft": _searches_left(db, profile.plan)}
+
+
+@app.get("/api/airports/search")
+def airport_search(q: str = ""):
+    """Find airports by city, name or code. Uses Duffel when a key is set, else the bundled list."""
+    q = q.strip()
+    if len(q) < 2:
+        return {"source": "none", "airports": []}
+    if flights.api_key():
+        try:
+            return {"source": "duffel", "airports": flights.suggest_airports(q)}
+        except flights.DuffelError:
+            pass  # Fall back to the bundled list.
+    return {"source": "bundled", "airports": airports.search(q)}
+
+
+@app.get("/api/trip/alerts")
+def trip_alerts(origin: str, destination: str, depart_date: str, return_date: Optional[str] = None):
+    """Disruptions for the traveler's trip. Sample alerts for now."""
+    trip = alerts.Trip(origin.upper(), destination.upper(), depart_date, return_date)
+    p = alerts.provider()
+    return {"source": p.name, "alerts": p.get_alerts(trip)}
 
 
 # If the frontend has been built (npm run build), serve it from here too,

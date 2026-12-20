@@ -19,6 +19,33 @@ export function todayUTC() {
   return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
+// U.S. territories count as domestic (no passport needed).
+const US_AREAS = ["US", "PR", "VI", "GU", "AS", "MP"];
+export const isDomestic = (country) => US_AREAS.includes(country);
+
+function milesBetween(a, b) {
+  const r = (x) => (x * Math.PI) / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(h));
+}
+
+/** Rough sample round-trip fare from distance. Real prices come from flight search. */
+export function estimateFare(home, dest) {
+  if (!home || home.lat == null || dest.lat == null) return 350;
+  return Math.round((100 + 0.13 * milesBetween(home, dest)) / 10) * 10;
+}
+
+/** A destination made from any airport the traveler searched for. */
+export function customDestination(ap) {
+  const domestic = isDomestic(ap.country);
+  return {
+    id: "custom", airport: ap.code, name: `${ap.city}${ap.country && !domestic ? ", " + ap.country : ""} (${ap.code})`,
+    region: domestic ? "domestic" : "international", hotel: 150, daily: 60, passport: !domestic,
+    season: "", lang: "en", tz: domestic ? "" : "local time", lat: ap.lat, lon: ap.lon, country: ap.country, custom: true,
+    emergency: domestic ? null : { number: "Look it up", label: "Find the local emergency number before you go" },
+  };
+}
+
 export function holidayLookup(holidays) {
   const set = {}, name = {};
   holidays.forEach((h) => { const t = parse(h.date); set[t] = true; name[t] = h.name; });
@@ -51,7 +78,8 @@ export function windows(L, holidays, hset) {
 
 export const DEFAULT_STATE = {
   onboarded: false,
-  pto: 12, len: 9, planMode: "pick", range: null, dest: null, airport: "EWR", travelers: 1,
+  pto: 12, len: 9, planMode: "pick", range: null, dest: null, airport: "EWR", home: null, travelers: 1,
+  placesTab: "domestic", customDest: null, dismissedAlerts: {},
   mode: "set", budget: 2000,
   items: [
     { id: "f", name: "Flights (round trip)", amt: 260, st: "booked" },
@@ -92,25 +120,37 @@ export function derive(s, ui, ref) {
   const rPto = ptoFor(range.start, range.end, hset);
   const mon = new Date(range.start).getUTCMonth();
 
+  // Home airport (with map position, for sample fare estimates).
+  const home = (s.home && s.home.code === s.airport) ? s.home : ref.airports.find((a) => a.code === s.airport) || null;
+
   // Places that fit the budget for these dates.
-  const all = ref.destinations
+  // Skip any place that's at your own home airport.
+  const destinations = ref.destinations.concat(s.customDest ? [s.customDest] : [])
+    .filter((d) => d.airport !== s.airport)
+    .map((d) => ({ ...d, flight: estimateFare(home, d) }));
+  const all = destinations
     .map((d) => ({ d, total: d.flight + d.hotel * (TD - 1) + d.daily * TD }))
     .sort((x, y) => x.total - y.total);
   all.forEach((x) => { x.fits = x.total <= s.budget; });
-  const fit = all.filter((x) => x.fits);
-  const over = all.filter((x) => !x.fits).slice(0, 2);
-  const chosen = all.find((x) => x.d.id === s.dest) || fit[0] || all[0];
+  const chosen = all.find((x) => x.d.id === s.dest) || all.find((x) => x.fits) || all[0];
   const dest = chosen.d;
+  const inTab = all.filter((x) => x.d.region === s.placesTab);
+  const fit = inTab.filter((x) => x.fits);
+  const over = inTab.filter((x) => !x.fits).slice(0, 2);
+  // Always list the chosen place and your own search, even when over budget.
+  for (const x of inTab) {
+    if ((x.d.id === dest.id || x.d.custom) && !fit.includes(x) && !over.includes(x)) over.push(x);
+  }
   const waiting = s.planMode === "pick" && ui.calA != null && ui.calB == null;
   const seasonNote = (d) =>
     d.season === "storm" && mon >= 5 && mon <= 10 ? "Hurricane season: watch the forecast and consider travel insurance."
       : d.season === "winter" && (mon >= 11 || mon <= 2) ? "Cold and snowy this time of year." : "";
   const places = waiting ? [] : fit.concat(over).map((x) => ({
-    id: x.d.id, name: x.d.name, selected: x.d.id === dest.id,
+    id: x.d.id, name: x.d.name, selected: x.d.id === dest.id, custom: !!x.d.custom,
     doc: x.d.passport ? "Passport needed" : "No passport needed",
     total: "est. " + money(x.total), fits: x.fits,
     badge: x.fits ? "Fits budget" : money(x.total - s.budget) + " over",
-    breakdown: `Flights from ${s.airport} ~${money(x.d.flight)} · hotel ${money(x.d.hotel)}/night · ${money(x.d.daily)}/day`,
+    breakdown: `Flights from ${s.airport} ~${money(x.d.flight)} · hotel ${money(x.d.hotel)}/night · ${money(x.d.daily)}/day` + (x.d.custom ? " (typical costs)" : ""),
     note: seasonNote(x.d),
   }));
 
@@ -223,12 +263,12 @@ export function derive(s, ui, ref) {
   if (reminderText && types.length) reminderText += " · also " + types.join(", ") + ".";
   else if (reminderText) reminderText += ".";
 
-  const lang = ref.destinationLanguage[dest.id] || "en";
-  const emergency = ref.emergency[dest.id] || { number: "911", label: "Police, fire and ambulance" };
+  const lang = (dest.lang && ref.languages[dest.lang]) ? dest.lang : "en";
+  const emergency = dest.emergency || { number: "911", label: "Police, fire and ambulance" };
   const days = Math.round((range.start - t0) / DAY);
 
   return {
-    L, wins, range, TD, rPto, dest, places, waiting, fitCount: fit.length,
+    L, wins, range, TD, rPto, dest, home, places, waiting, fitCount: fit.length, tabCount: inTab.length,
     view, monthLabel: `${MONTHS[M]} ${Y}`, cal, rangeLabel, rangeSub,
     pack, packDone: pack.filter((p) => s.packed[p[0]]).length,
     sum, committed, rem, items, biggest, barCommitted: pct(committed), barPlanned: pct(Math.min(sum.planned, Math.max(rem, 0))),
@@ -237,7 +277,7 @@ export function derive(s, ui, ref) {
     plan, next, planDone: plan.filter((p) => p.done).length, moved,
     guideName, guideArt, guideSteps, steps, stepsDone,
     reminderText, lang, emergency,
-    tz: ref.timeZones[dest.id] || "Eastern time",
+    tz: dest.tz || "Eastern time",
     curDates: fmt(range.start) + " – " + fmt(range.end),
     daysLabel: days <= 0 ? "here!" : `${days} days away`,
     transportText: pref("buffer")

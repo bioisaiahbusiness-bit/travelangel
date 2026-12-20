@@ -22,7 +22,7 @@ def test_health():
 def test_reference_has_prototype_data():
     with client() as c:
         ref = c.get("/api/reference").json()
-    assert len(ref["destinations"]) == 9
+    assert len(ref["destinations"]) >= 40
     assert len(ref["holidays"]) == 9
     assert set(ref["activities"]) == {"relaxed", "balanced", "active"}
     assert [p["id"] for p in ref["plans"]] == ["free", "plus"]

@@ -6,7 +6,8 @@ const PACES = [["relaxed", "Relaxed"], ["balanced", "Balanced"], ["active", "Act
 const GUIDE_TABS = [["depart", "Airport"], ["transfer", "Transfer"], ["hotel", "Hotel check-in"], ["ret", "Return trip"]];
 
 export default function Trip() {
-  const { s, ui, d, ref, set, setUi, flip, toast } = useApp();
+  const { s, ui, d, ref, alerts, set, setUi, flip, toast } = useApp();
+  const alert = alerts[0];
   const dayPct = ((2 / d.TD) * 100).toFixed(1) + "%";
   const guidePct = ((d.stepsDone / d.steps.length) * 100).toFixed(1) + "%";
   const curIndex = d.steps.findIndex((x) => !x.done);
@@ -166,12 +167,12 @@ export default function Trip() {
           <div className="row" style={{ gap: 10 }}>
             <Art src="/art/seal-caution.webp" alt="Pilot seal holding a caution sign" w={62} h={72} />
             <div className="col" style={{ gap: 2 }}>
-              <span style={{ fontWeight: 800, fontSize: 16 }}>Flight home delayed 3 hours</span>
-              <span style={{ fontSize: 13 }}>2 plans are affected</span>
+              <span style={{ fontWeight: 800, fontSize: 16 }}>{alert ? alert.title : "Flight home delayed 3 hours"}</span>
+              <span style={{ fontSize: 13 }}>{alert?.sample ? "Sample alert · " : ""}2 plans are affected</span>
             </div>
           </div>
           <div style={{ background: "var(--card)", borderRadius: 14, padding: "10px 12px", fontSize: 13, lineHeight: 1.6 }}>
-            Airport ride at 4:40 PM → move to 7:40 PM<br />Hotel checkout 11 AM → ask for late checkout
+            {(alert?.changes || ["Airport ride at 4:40 PM → move to 7:40 PM", "Hotel checkout 11 AM → ask for late checkout"]).map((c) => <div key={c}>{c}</div>)}
           </div>
           <div className="grid2">
             <button className="btn btn-sm btn-primary" style={{ fontSize: 13 }} onClick={() => setUi({ disrupt: false, toast: "Airport ride moved to 7:40 PM. Late checkout request drafted. (Sample only.)" })}>Update both</button>
