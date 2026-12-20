@@ -22,3 +22,23 @@ class Profile(Base):
     plan: Mapped[str] = mapped_column(String(20), default="free")  # "free" or "plus"
     data: Mapped[dict] = mapped_column(JSON, default=dict)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now, onupdate=_now)
+
+
+class FlightCache(Base):
+    """Saved flight search results, so the same search doesn't call Duffel twice."""
+
+    __tablename__ = "flight_cache"
+
+    key: Mapped[str] = mapped_column(String(120), primary_key=True)  # e.g. "EWR|MEX|2027-01-16|2027-01-24|1"
+    result: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
+class SearchUsage(Base):
+    """How many live (non-cached) flight searches a traveler made on a given day."""
+
+    __tablename__ = "search_usage"
+
+    profile_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)  # "2027-01-16" (UTC)
+    count: Mapped[int] = mapped_column(Integer, default=0)

@@ -19,17 +19,18 @@ HOLIDAYS = [
 ]
 
 # Estimated costs in USD: round-trip flight, hotel per night, food + local travel per day.
+# "airport" is the code used for flight search (Kyoto uses Osaka Kansai, KIX).
 # "season" flags a weather note: "storm" (hurricane season) or "winter".
 DESTINATIONS = [
-    {"id": "mex", "name": "Mexico City, Mexico", "flight": 390, "hotel": 110, "daily": 45, "passport": True, "season": ""},
-    {"id": "sjo", "name": "San José, Costa Rica", "flight": 510, "hotel": 120, "daily": 50, "passport": True, "season": ""},
-    {"id": "pwm", "name": "Portland, Maine", "flight": 220, "hotel": 140, "daily": 60, "passport": False, "season": "winter"},
-    {"id": "chs", "name": "Charleston, SC", "flight": 210, "hotel": 150, "daily": 60, "passport": False, "season": ""},
-    {"id": "sju", "name": "San Juan, Puerto Rico", "flight": 270, "hotel": 150, "daily": 60, "passport": False, "season": "storm"},
-    {"id": "mia", "name": "Miami, FL", "flight": 200, "hotel": 170, "daily": 60, "passport": False, "season": "storm"},
-    {"id": "yul", "name": "Montréal, Canada", "flight": 320, "hotel": 170, "daily": 65, "passport": True, "season": "winter"},
-    {"id": "lis", "name": "Lisbon, Portugal", "flight": 610, "hotel": 130, "daily": 55, "passport": True, "season": ""},
-    {"id": "kyo", "name": "Kyoto, Japan", "flight": 1100, "hotel": 140, "daily": 60, "passport": True, "season": ""},
+    {"id": "mex", "airport": "MEX", "name": "Mexico City, Mexico", "flight": 390, "hotel": 110, "daily": 45, "passport": True, "season": ""},
+    {"id": "sjo", "airport": "SJO", "name": "San José, Costa Rica", "flight": 510, "hotel": 120, "daily": 50, "passport": True, "season": ""},
+    {"id": "pwm", "airport": "PWM", "name": "Portland, Maine", "flight": 220, "hotel": 140, "daily": 60, "passport": False, "season": "winter"},
+    {"id": "chs", "airport": "CHS", "name": "Charleston, SC", "flight": 210, "hotel": 150, "daily": 60, "passport": False, "season": ""},
+    {"id": "sju", "airport": "SJU", "name": "San Juan, Puerto Rico", "flight": 270, "hotel": 150, "daily": 60, "passport": False, "season": "storm"},
+    {"id": "mia", "airport": "MIA", "name": "Miami, FL", "flight": 200, "hotel": 170, "daily": 60, "passport": False, "season": "storm"},
+    {"id": "yul", "airport": "YUL", "name": "Montréal, Canada", "flight": 320, "hotel": 170, "daily": 65, "passport": True, "season": "winter"},
+    {"id": "lis", "airport": "LIS", "name": "Lisbon, Portugal", "flight": 610, "hotel": 130, "daily": 55, "passport": True, "season": ""},
+    {"id": "kyo", "airport": "KIX", "name": "Kyoto, Japan", "flight": 1100, "hotel": 140, "daily": 60, "passport": True, "season": ""},
 ]
 
 AIRPORTS = ["EWR", "JFK", "LGA", "PHL"]
@@ -152,7 +153,8 @@ PLANS = [
         "name": "Angel Plus",
         "summary": "Extra help for frequent travelers. Coming soon.",
         "features": [
-            "[PLUS FEATURES TO BE DECIDED]",
+            "Unlimited flight searches (Free: 3 a day)",
+            "[MORE PLUS FEATURES TO BE DECIDED]",
         ],
     },
 ]

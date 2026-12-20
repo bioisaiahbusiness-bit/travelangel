@@ -1,6 +1,7 @@
 import { useApp } from "../context.js";
 import { DAY, fmt, money } from "../logic.js";
 import { Art, Chip, MiniStepper, Stepper } from "../components/ui.jsx";
+import FlightSearch from "../components/FlightSearch.jsx";
 
 const CLEAR_CAL = { calA: null, calB: null, view: null };
 
@@ -130,6 +131,7 @@ export default function Plan() {
         </button>
       ))}
       {d.waiting && <p className="body">Pick your last day off to see places.</p>}
+      {!d.waiting && <FlightSearch />}
       <p className="small">Costs are sample estimates (flights, hotel, food and local travel). Live prices would come from travel APIs later. If you book through a link, we may earn a commission. It never changes the order.</p>
     </>
   );

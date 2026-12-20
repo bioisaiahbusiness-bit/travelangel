@@ -16,6 +16,8 @@ fi
 echo "==> Setting up the backend (first time takes a minute)..."
 cd backend
 if [ ! -d .venv ]; then python3 -m venv .venv; fi
+# Make the settings file (where your Duffel key goes) the first time.
+if [ ! -f .env ]; then cp .env.example .env; fi
 .venv/bin/pip install --quiet --disable-pip-version-check -r requirements.txt
 .venv/bin/uvicorn app.main:app --port 8000 &
 BACKEND_PID=$!

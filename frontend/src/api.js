@@ -6,7 +6,14 @@ async function request(method, path, body) {
     headers: body ? { "Content-Type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (!res.ok) throw new Error(`${method} ${path} failed (${res.status})`);
+  if (!res.ok) {
+    // The backend explains problems in plain words in "detail".
+    let detail = "";
+    try { detail = (await res.json()).detail; } catch { /* not JSON */ }
+    const err = new Error(typeof detail === "string" && detail ? detail : `${method} ${path} failed (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
   return res.json();
 }
 
@@ -16,4 +23,6 @@ export const api = {
   saveProfile: (data) => request("PUT", "/api/profile", { data }),
   deleteProfile: () => request("DELETE", "/api/profile"),
   exportUrl: "/api/profile/export",
+  flightStatus: () => request("GET", "/api/flights/status"),
+  searchFlights: (q) => request("POST", "/api/flights/search", q),
 };

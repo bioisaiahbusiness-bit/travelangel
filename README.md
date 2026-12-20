@@ -9,6 +9,7 @@ This is the **first runnable version**. It's built from the screens in the "Trav
 - **Plan**: pick dates on a calendar, or let the app find the best holiday windows for your PTO, then see places that fit your budget
 - **Budget**: set or open budget, with planned, booked and spent costs, splitting with travel buddies, and quick "log a purchase" buttons
 - **Trip companion**: today's plan, pace, low-energy day, step-by-step guides (airport, transfer, hotel, return), disruption planner, trip recap
+- **Flight search** (on the Plan screen): real flights through Duffel, or made-up sample flights until you add a key
 - **Prep (Before you go)**: checklist, packing list, documents, phrase cards, emergency info, common scams
 - **Comfort settings** (always free): simple mode, reduced motion, quiet interface, dark mode, high contrast, readable font, text size, reminders, travel preferences, plus export or delete your data
 
@@ -149,6 +150,35 @@ pytest
 
 ---
 
+## Turning on real flight search (Duffel)
+
+The Plan screen has a **Flights** card. Until you add a Duffel key, it shows **made-up sample flights** with a note saying so. Here's how to switch it to Duffel (free in test mode):
+
+1. Go to **https://duffel.com** and create a free account.
+2. In the Duffel dashboard, make sure **Test mode** is switched on (there's a toggle near the top).
+3. Go to **Developers → Access tokens** and create a token. A test token starts with `duffel_test_`. Copy it.
+4. Open the settings file. (`start-mac.sh` creates it the first time you run it.)
+   ```bash
+   cd ~/travelangel/backend
+   open -e .env
+   ```
+5. Find the line `DUFFEL_API_KEY=` and paste your token right after the `=`, with no spaces or quotes:
+   ```
+   DUFFEL_API_KEY=duffel_test_abc123...
+   ```
+   Save and close the file.
+6. Restart the app (Control + C in Terminal, then `./start-mac.sh`).
+
+Now **Search flights** asks Duffel. In test mode the flights are pretend ones from "Duffel Airways", so you can try everything safely. A real (live) token is for later, when booking exists.
+
+**How it works**
+
+- **Your key stays secret.** It lives only in `backend/.env`, which is never uploaded to GitHub, and the app never sees it. The backend talks to Duffel for you.
+- **Repeat searches are reused.** The same search (same airports, dates and travelers) reuses the saved result for 6 hours. That's fast, and it doesn't count against your daily searches.
+- **Free plan:** 3 new flight searches a day. **Angel Plus:** unlimited. You can change both numbers in `backend/.env` (`FREE_DAILY_FLIGHT_SEARCHES` and `FLIGHT_CACHE_HOURS`).
+- Airlines only sell about 11 months ahead, so trips further out show a message instead of flights.
+- There's no booking or payment yet. It only searches.
+
 ## Switching to PostgreSQL (when you're ready)
 
 At first the app saves data in a simple file (`backend/travelangel.db`), so there's nothing to set up. When you want PostgreSQL:
@@ -161,9 +191,9 @@ At first the app saves data in a simple file (`backend/travelangel.db`), so ther
 3. Tell the backend to use it:
    ```bash
    cd ~/travelangel/backend
-   cp .env.example .env
    open -e .env
    ```
+   (If it says the file doesn't exist, run `cp .env.example .env` first.)
    In the file that opens, delete the `#` at the start of the `DATABASE_URL=` line. Replace `YOUR_MAC_USERNAME` with your Mac username (run `whoami` in Terminal to see it). Save and close.
 4. Restart the app (Control + C, then `./start-mac.sh`). It creates its tables automatically.
 
@@ -181,6 +211,8 @@ Data saved in the old file doesn't move over by itself. Use **Export my data** f
 | PUT | `/api/profile` | Saves them (the app does this automatically) |
 | GET | `/api/profile/export` | Downloads everything as a file |
 | DELETE | `/api/profile` | Deletes everything |
+| GET | `/api/flights/status` | Whether a Duffel key is set, and searches left today |
+| POST | `/api/flights/search` | Searches flights (Duffel, the saved copy, or sample flights) |
 
 ---
 
@@ -188,7 +220,8 @@ Data saved in the old file doesn't move over by itself. Use **Export my data** f
 
 - Every account has a `plan` (`free` or `plus`). Everyone starts on Free.
 - **Accessibility and comfort settings are always free.**
-- Which features go into Angel Plus, and its price, are still to be decided. The plan list is in `backend/app/sample_data.py` (`PLANS`). Nothing is locked behind Plus yet, and there's no payment yet.
+- The only Plus perk built so far is **unlimited flight searches** (Free gets 3 a day). The rest of Angel Plus, and its price, are still to be decided. The plan list is in `backend/app/sample_data.py` (`PLANS`). There's no payment yet.
+- To try Plus yourself, there's no button yet. Change the `plan` value from `free` to `plus` in the `profiles` table of the database.
 
 ## Not built yet (shows a "coming soon" message)
 
@@ -197,7 +230,7 @@ These buttons from the mockup are placeholders for now:
 - Invite a travel buddy
 - Save a guide offline, Travel pack PDF, Add to calendar
 - Insurance card photo, Send feedback
-- Live prices, weather and advisories (they need real travel APIs)
+- Booking flights, and live hotel prices, weather and advisories (they need more travel APIs)
 - Accounts and sign-in (right now there's one local traveler)
 
 ## Where to change things
@@ -209,3 +242,4 @@ These buttons from the mockup are placeholders for now:
 | A screen | `frontend/src/screens/` (`Home.jsx`, `Plan.jsx`, `Budget.jsx`, `Trip.jsx`, `Prep.jsx`, `Settings.jsx`, …) |
 | Colors and styles | `frontend/src/styles.css` |
 | Mascot pictures | `frontend/public/art/` |
+| Flight search | `backend/app/flights.py` (backend) and `frontend/src/components/FlightSearch.jsx` (the card) |

@@ -4,6 +4,7 @@ Start it with:  uvicorn app.main:app --reload
 Then open http://localhost:8000/docs to try every endpoint in the browser.
 """
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException
@@ -13,9 +14,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from . import sample_data
+from . import flights, sample_data
 from .db import Base, engine, get_db
-from .models import Profile
+from .models import FlightCache, Profile, SearchUsage
 
 PROFILE_ID = 1  # Single local traveler until sign-in exists.
 MAX_PROFILE_BYTES = 200_000
@@ -100,8 +101,102 @@ def delete_profile(db: Session = Depends(get_db)):
     profile = db.get(Profile, PROFILE_ID)
     if profile is not None:
         db.delete(profile)
-        db.commit()
+    db.query(SearchUsage).filter(SearchUsage.profile_id == PROFILE_ID).delete()
+    db.commit()
     return {"deleted": True}
+
+
+class FlightSearchIn(BaseModel):
+    origin: str
+    destination: str
+    depart_date: str
+    return_date: str | None = None
+    adults: int = 1
+
+
+def _searches_used(db: Session) -> int:
+    row = db.get(SearchUsage, (PROFILE_ID, flights.today_utc()))
+    return row.count if row else 0
+
+
+def _searches_left(db: Session, plan: str) -> int | None:
+    if plan == "plus":
+        return None  # Unlimited.
+    return max(flights.free_daily_limit() - _searches_used(db), 0)
+
+
+@app.get("/api/flights/status")
+def flight_status(db: Session = Depends(get_db)):
+    """Whether a Duffel key is set, and how many live searches are left today."""
+    profile = _get_or_create(db)
+    key = flights.api_key()
+    return {
+        "hasKey": bool(key),
+        "testMode": key.startswith("duffel_test_"),
+        "plan": profile.plan,
+        "freeDailyLimit": flights.free_daily_limit(),
+        "searchesLeft": _searches_left(db, profile.plan),
+    }
+
+
+@app.post("/api/flights/search")
+def flight_search(body: FlightSearchIn, db: Session = Depends(get_db)):
+    origin, dest = body.origin.strip().upper(), body.destination.strip().upper()
+    ret = body.return_date or None
+    problem = flights.validate(origin, dest, body.depart_date, ret, body.adults)
+    if problem:
+        raise HTTPException(status_code=400, detail=problem)
+    profile = _get_or_create(db)
+    key = flights.cache_key(origin, dest, body.depart_date, ret, body.adults)
+
+    # No Duffel key yet: made-up flights, clearly labeled.
+    if not flights.api_key():
+        ref = {d["airport"]: d for d in sample_data.DESTINATIONS}
+        base = ref.get(dest, {}).get("flight", 350)
+        return {
+            "mode": "sample",
+            "message": "These are made-up sample flights. Flight search needs a Duffel key to show real ones (see the README).",
+            "offers": flights.sample_offers(origin, dest, body.depart_date, ret, body.adults, base),
+            "cached": False,
+            "searchesLeft": _searches_left(db, profile.plan),
+        }
+
+    mode = "test" if flights.api_key().startswith("duffel_test_") else "live"
+
+    # Reuse a recent identical search. This doesn't count toward the daily limit.
+    cached = db.get(FlightCache, key)
+    if cached is not None:
+        created = cached.created_at if cached.created_at.tzinfo else cached.created_at.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) - created < timedelta(hours=flights.cache_hours()):
+            return {"mode": mode, "message": "", "offers": cached.result["offers"], "cached": True,
+                    "searchesLeft": _searches_left(db, profile.plan)}
+
+    left = _searches_left(db, profile.plan)
+    if left is not None and left <= 0:
+        raise HTTPException(
+            status_code=429,
+            detail=f"You've used your {flights.free_daily_limit()} free flight searches for today. "
+                   "Searches you've already done still work. Angel Plus will have unlimited searches.",
+        )
+
+    try:
+        offers = flights.search_duffel(origin, dest, body.depart_date, ret, body.adults)
+    except flights.DuffelError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    if cached is None:
+        db.add(FlightCache(key=key, result={"offers": offers}))
+    else:
+        cached.result = {"offers": offers}
+        cached.created_at = datetime.now(timezone.utc)
+    usage = db.get(SearchUsage, (PROFILE_ID, flights.today_utc()))
+    if usage is None:
+        db.add(SearchUsage(profile_id=PROFILE_ID, day=flights.today_utc(), count=1))
+    else:
+        usage.count += 1
+    db.commit()
+    return {"mode": mode, "message": "", "offers": offers, "cached": False,
+            "searchesLeft": _searches_left(db, profile.plan)}
 
 
 # If the frontend has been built (npm run build), serve it from here too,
