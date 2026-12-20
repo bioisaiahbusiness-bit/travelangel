@@ -87,7 +87,7 @@ export const DEFAULT_STATE = {
   onboarded: false,
   pto: 12, len: 9, planMode: "pick", range: null, dest: null, airport: "EWR", home: null, travelers: 1,
   placesTab: "domestic", customDest: null, dismissedAlerts: {},
-  firstName: "", trips: [], activeTripId: null,
+  firstName: "", trips: [], activeTripId: null, blocks: [],
   mode: "set", budget: 2000,
   items: [
     { id: "f", name: "Flights (round trip)", amt: 260, st: "booked" },

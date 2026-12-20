@@ -159,13 +159,13 @@ h1, h2, p { margin: 0; }
 /* Bottom navigation */
 .nav {
   height: 78px; flex-shrink: 0; background: var(--card); border-top: 2px solid var(--tan);
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 6px 6px;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 0 4px 6px;
 }
 .nav button {
   border: none; background: transparent; display: flex; flex-direction: column; align-items: center;
   justify-content: center; gap: 4px; font-size: 11px; font-weight: 700;
 }
-.nav-icon { width: 46px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+.nav-icon { width: 42px; height: 30px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
 .nav button[aria-current="page"] { font-weight: 800; }
 .nav button[aria-current="page"] .nav-icon { background: var(--sky); }
 

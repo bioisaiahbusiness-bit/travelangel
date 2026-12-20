@@ -11,6 +11,8 @@ import Budget from "./screens/Budget.jsx";
 import Trip from "./screens/Trip.jsx";
 import Prep from "./screens/Prep.jsx";
 import Settings from "./screens/Settings.jsx";
+import MyDays from "./screens/MyDays.jsx";
+import Features from "./components/Features.jsx";
 import AlertPopup from "./components/AlertPopup.jsx";
 import BookedFlightForm from "./components/BookedFlightForm.jsx";
 import ConfirmDialog from "./components/ConfirmDialog.jsx";
@@ -20,11 +22,12 @@ const TABS = [
   ["plan", "Plan", "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"],
   ["budget", "Budget", "M3 7h15a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4v4M17 14h.01"],
   ["trip", "Trip", "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"],
+  ["days", "My days", "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7v5l3 2"],
   ["safety", "Prep", "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"],
 ];
 
-const SCREENS = { home: Home, setup: Setup, plan: Plan, budget: Budget, trip: Trip, safety: Prep, settings: Settings };
-const INITIAL_UI = { tab: "home", calA: null, calB: null, view: null, card: null, recap: false, disrupt: false, toast: "", alertLater: false, addFlight: false, confirmHome: false };
+const SCREENS = { home: Home, setup: Setup, plan: Plan, budget: Budget, trip: Trip, days: MyDays, safety: Prep, settings: Settings };
+const INITIAL_UI = { tab: "home", calA: null, calB: null, view: null, card: null, recap: false, disrupt: false, toast: "", alertLater: false, addFlight: false, confirmHome: false, features: false };
 
 export default function App() {
   const [ref, setRef] = useState(null);
@@ -171,6 +174,7 @@ export default function App() {
           {ui.card != null && <PhraseCard />}
           {ui.recap && <Recap />}
           {ui.addFlight && <BookedFlightForm />}
+          {ui.features && <Features />}
           {ui.tab === "home" && s.onboarded && !ui.alertLater && !ui.confirmHome && <AlertPopup />}
           {ui.confirmHome && (
             <ConfirmDialog

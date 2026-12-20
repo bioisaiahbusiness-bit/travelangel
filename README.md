@@ -10,9 +10,11 @@ This is the **first runnable version**. It's built from the screens in the "Trav
 - **Budget**: set or open budget, with planned, booked and spent costs, splitting with travel buddies, and quick "log a purchase" buttons
 - **Trip companion**: today's plan, pace, low-energy day, step-by-step guides (airport, transfer, hotel, return), disruption planner, trip recap
 - **Flight search** (on the Plan screen): real flights through Duffel, or made-up sample flights until you add a key
+- **My days**: your own plan for each day of the trip. **Locked** blocks (flights, tickets, reservations) never move; **flexible** blocks shift later to make room. Booked flights show up as locked blocks on their own
+- **Find events**: a button on My days that opens a web search for things happening at your destination during your trip
 - **Prep (Before you go)**: checklist, packing list, documents, phrase cards, emergency info, common scams
 - **Add a flight I booked**: enter a flight you bought from an airline or another site, and the trip companion, prep, budget and alerts follow it
-- **Comfort settings** (always free): your first name (optional, for friendlier greetings), simple mode, reduced motion, quiet interface, dark mode, high contrast, readable font, text size, reminders, travel preferences, plus export or delete your data
+- **Comfort settings** (always free): your first name (optional, for friendlier greetings), simple mode, reduced motion, quiet interface, dark mode, high contrast, readable font, text size, reminders, travel preferences, plus export or delete your data. **"What the app does"** in Comfort settings lists every feature in plain words
 
 Your choices are **saved by the backend** in a database, so they're still there when you close and reopen the app.
 
@@ -164,6 +166,13 @@ source .venv/bin/activate
 pytest
 ```
 
+**Run the frontend tests** (the My days scheduling rules):
+
+```bash
+cd ~/travelangel/frontend
+npm test
+```
+
 ---
 
 ## Turning on real flight search (Duffel)
@@ -202,9 +211,18 @@ Now **Search flights** asks Duffel. In test mode the flights are pretend ones fr
 - **Your first name:** Comfort settings → "Your first name (optional)". It's used in greetings and alerts, like "Hi, Isaiah!". Leave it empty and the app says "Hi there, traveler!"
 - **The Travel Angel logo** (top left) asks "Go to the welcome screen?" and then shows the opening screen. Nothing is deleted.
 
+## My days, Find events and the feature list
+
+- **My days** is the clock tab at the bottom. Pick a day, then add a block: give it a name, choose **Flexible** or **Locked**, and set a start and end time.
+- **Flexible** blocks (a museum, a walk) move later on their own when you add something that overlaps. The app tells you what moved.
+- **Locked** blocks (a concert ticket, a train) never move. If a new block would overlap one, the app says so and offers the next free time with a **Use** button.
+- **Flights you booked** appear as locked blocks automatically. To change them, edit the booked flight (Prep → Your booked flights).
+- **Find events (opens your browser)** searches Google for events in your destination during your dates. It sends only the city and dates. Add anything you like as a block.
+- **What the app does:** Comfort settings (the sliders button, top right) → "What the app does" lists every feature. Press Done or Escape to close it.
+
 ## Home airport, destinations and trip alerts
 
-- **Home airport:** in **Travel basics** (Comfort settings → Edit travel basics), tap a quick pick or type a city or code under "Fly from somewhere else?". Flight search and the sample price estimates start from it. Without a Duffel key the search covers about 130 major airports; with a key it covers every airport Duffel knows.
+- **Home airport:** in **Travel basics** (Comfort settings → Travel basics), tap a quick pick or type a city or code under "Fly from somewhere else?". Flight search and the sample price estimates start from it. Without a Duffel key the search covers about 130 major airports; with a key it covers every airport Duffel knows.
 - **Destinations:** the Plan screen shows popular places in **Domestic** (U.S., including Puerto Rico and Hawaii) and **International** tabs. To go somewhere else, use "Or search any destination". Hotel and daily costs for searched places are typical estimates.
 - **Sample prices** for flights are estimated from the distance between your home airport and the destination. Real prices come from **Search flights**.
 - **Trip alerts:** when something changes with your trip, a pop-up appears on the Home screen. Choose **Review my plans** to open the disruption planner, **Remind me later** to hide it until you next open the app, or **Dismiss** to hide that alert for good. For now the alert is a pretend delay labeled "Sample alert". Real alerts need a flight-status service, which can be added later.
@@ -272,6 +290,9 @@ These buttons from the mockup are placeholders for now:
 |---|---|
 | Destinations, holidays, activities, phrases, plans | `backend/app/sample_data.py` |
 | The bundled airport list | `backend/app/airports.py` |
+| My days screen and Find events | `frontend/src/screens/MyDays.jsx` |
+| How blocks shift and clash (locked/flexible rules) | `frontend/src/schedule.js` (tests in `schedule.test.js`) |
+| The "What the app does" list | `frontend/src/components/Features.jsx` (update it when features change) |
 | Booked flights form | `frontend/src/components/BookedFlightForm.jsx` |
 | Trip disruption alerts | `backend/app/alerts.py` (backend) and `frontend/src/components/AlertPopup.jsx` (the pop-up) |
 | Planning math (best windows, budget, packing list) | `frontend/src/logic.js` |

@@ -17,7 +17,7 @@ const REMIND_TYPES = [["leave", "Leave-by times"], ["pack", "Packing"], ["budget
 const PREFS = [["quiet", "Quieter places"], ["breaks", "Scheduled breaks"], ["buffer", "Extra travel time"], ["written", "Written instructions"], ["prep", "Prepare in advance"]];
 
 export default function Settings() {
-  const { s, ref, plan, set, flip, go, toast, resetAll } = useApp();
+  const { s, ref, plan, set, setUi, flip, go, toast, resetAll } = useApp();
 
   const deleteAll = async () => {
     if (!window.confirm("Delete all your Travel Angel data? This can't be undone.")) return;
@@ -41,7 +41,10 @@ export default function Settings() {
           placeholder="So we can say hi" onChange={(e) => set({ firstName: e.target.value })} />
         <span className="small">Used to personalize greetings and alerts. Leave it empty if you prefer.</span>
       </section>
-      <button className="btn btn-outline" onClick={() => go("setup")}>Edit travel basics</button>
+      <div className="grid2">
+        <button className="btn btn-outline" onClick={() => go("setup")}>Travel basics</button>
+        <button className="btn btn-outline" onClick={() => setUi({ features: true })}>What the app does</button>
+      </div>
 
       <section className="card col" style={{ padding: "4px 16px 14px" }}>
         {SWITCHES.map(([key, label, desc]) => (
