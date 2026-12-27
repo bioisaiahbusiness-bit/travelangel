@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 from app import flights  # noqa: E402
 from app.db import SessionLocal  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import FlightCache, Profile, SearchUsage  # noqa: E402
+from app.models import FlightCache, Profile, SearchCount  # noqa: E402
 
 DEPART = (date.today() + timedelta(days=30)).isoformat()
 RETURN = (date.today() + timedelta(days=38)).isoformat()
@@ -60,7 +60,7 @@ def clean_db():
         pass
     db = SessionLocal()
     db.query(FlightCache).delete()
-    db.query(SearchUsage).delete()
+    db.query(SearchCount).delete()
     db.query(Profile).delete()
     db.commit()
     db.close()
@@ -140,3 +140,39 @@ def test_bad_input_and_duffel_errors(fake_duffel, monkeypatch):
         monkeypatch.setattr(flights, "_client", lambda: httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(401, json={}))))
         res = search(c, dest="LIS")
         assert res.status_code == 502 and "key" in res.json()["detail"]
+
+
+def test_deleting_data_does_not_reset_the_free_limit(fake_duffel):
+    with TestClient(app) as c:
+        search(c, dest="MEX")
+        search(c, dest="LIS")
+        assert c.delete("/api/profile").json() == {"deleted": True}
+        assert c.get("/api/flights/status").json()["searchesLeft"] == 0
+        assert search(c, dest="SJO").status_code == 429
+
+
+def test_limit_also_counts_per_network_address(fake_duffel):
+    from app import usage
+    with TestClient(app) as c:
+        # Another traveler on the same network already used today's searches.
+        db = SessionLocal()
+        db.add(SearchCount(who=usage.who_address("testclient"), day=flights.today_utc(), count=2))
+        db.commit()
+        db.close()
+        assert c.get("/api/flights/status").json()["searchesLeft"] == 0
+        assert search(c, dest="MEX").status_code == 429
+    assert len(fake_duffel) == 0
+
+
+def test_count_is_one_database_step_and_failed_searches_are_refunded(fake_duffel, monkeypatch):
+    from app import usage
+    db = SessionLocal()
+    day = flights.today_utc()
+    assert [usage.reserve(db, "profile:9", day, 2) for _ in range(3)] == [True, True, False]
+    usage.refund(db, "profile:9", day)
+    assert usage.used(db, "profile:9", day) == 1
+    db.close()
+    with TestClient(app) as c:
+        monkeypatch.setattr(flights, "_client", lambda: httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500, json={}))))
+        assert search(c, dest="LIS").status_code == 502
+        assert c.get("/api/flights/status").json()["searchesLeft"] == 2

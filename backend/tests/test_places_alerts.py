@@ -45,6 +45,7 @@ def test_duffel_airport_search_and_fallback(monkeypatch):
     assert res["airports"][1]["city"] == "London"
     assert seen[0].url.params["query"] == "london"
 
+    flights._AIRPORT_CACHE.clear()  # Forget the saved answer so Duffel is asked again.
     monkeypatch.setattr(flights, "_client", lambda: httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(500))))
     with TestClient(app) as c:
         assert c.get("/api/airports/search", params={"q": "london"}).json()["source"] == "bundled"

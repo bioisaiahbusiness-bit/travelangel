@@ -249,6 +249,22 @@ Data saved in the old file doesn't move over by itself. Use **Export my data** f
 
 ---
 
+## Safety protections (already on)
+
+These protect the app once it's online. On your Mac you won't notice them.
+
+- **Free search limit can't be dodged:** the 3 searches a day are counted by the backend, per traveler **and** per network address. "Delete my data" doesn't reset the count. A search that fails (for example, Duffel is down) doesn't use one up.
+- **No double-counting tricks:** each search is counted in one database step, so two searches sent at the same moment can't both slip past the limit.
+- **Rate limit:** one network address can make 240 requests a minute (change `RATE_LIMIT_PER_MINUTE` in `backend/.env`). After that it's asked to wait a minute.
+- **Airport searches are saved for a day,** so typing the same city again doesn't call Duffel again.
+- **Security headers** on every response, including one that stops other websites from showing Travel Angel inside their own pages (clickjacking).
+- **When you put it online,** add these to `backend/.env` on the server:
+  - `APP_ENV=production` turns off the `/docs` test pages and tells browsers to use HTTPS only.
+  - `ALLOWED_ORIGINS=https://your-site.com` lists the only web addresses allowed to use the API.
+  - If a hosting service sits in front of the app, start uvicorn with `--proxy-headers` so the limits see each visitor's real address.
+
+Still needed before going online: accounts and sign-in, and a privacy policy and terms.
+
 ## Backend endpoints
 
 | Method | Address | What it does |
@@ -299,4 +315,6 @@ These buttons from the mockup are placeholders for now:
 | A screen | `frontend/src/screens/` (`Home.jsx`, `Plan.jsx`, `Budget.jsx`, `Trip.jsx`, `Prep.jsx`, `Settings.jsx`, …) |
 | Colors and styles | `frontend/src/styles.css` |
 | Mascot pictures | `frontend/public/art/` |
+| Rate limit, security headers, online settings | `backend/app/security.py` |
+| Counting free searches | `backend/app/usage.py` |
 | Flight search | `backend/app/flights.py` (backend) and `frontend/src/components/FlightSearch.jsx` (the card) |

@@ -8,16 +8,17 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import airports, alerts, flights, sample_data
+from . import airports, alerts, flights, sample_data, security, usage
 from .db import Base, engine, get_db
-from .models import FlightCache, Profile, SearchUsage
+from .models import FlightCache, Profile
 
 PROFILE_ID = 1  # Single local traveler until sign-in exists.
 MAX_PROFILE_BYTES = 200_000
@@ -29,14 +30,22 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Travel Angel API", version="0.1.0", lifespan=lifespan)
+# With APP_ENV=production in backend/.env, the /docs test pages are turned off.
+_docs = not security.is_production()
+app = FastAPI(
+    title="Travel Angel API", version="0.1.0", lifespan=lifespan,
+    docs_url="/docs" if _docs else None, redoc_url="/redoc" if _docs else None,
+    openapi_url="/openapi.json" if _docs else None,
+)
 
+# Only the web addresses in ALLOWED_ORIGINS (backend/.env) may call the API from a browser.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=security.allowed_origins(),
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_headers=["Content-Type"],
 )
+app.middleware("http")(security.protect)  # Rate limit + security headers.
 
 
 class ProfileIn(BaseModel):
@@ -102,8 +111,7 @@ def delete_profile(db: Session = Depends(get_db)):
     profile = db.get(Profile, PROFILE_ID)
     if profile is not None:
         db.delete(profile)
-    db.query(SearchUsage).filter(SearchUsage.profile_id == PROFILE_ID).delete()
-    db.commit()
+    db.commit()  # Today's search count is kept, so deleting can't reset the free limit.
     return {"deleted": True}
 
 
@@ -115,19 +123,36 @@ class FlightSearchIn(BaseModel):
     adults: int = 1
 
 
-def _searches_used(db: Session) -> int:
-    row = db.get(SearchUsage, (PROFILE_ID, flights.today_utc()))
-    return row.count if row else 0
-
-
-def _searches_left(db: Session, plan: str) -> Optional[int]:
+def _searches_left(db: Session, plan: str, address: str) -> Optional[int]:
+    """Free: a few live searches a day, per traveler and per network address. Plus: unlimited."""
     if plan == "plus":
-        return None  # Unlimited.
-    return max(flights.free_daily_limit() - _searches_used(db), 0)
+        return None
+    day = flights.today_utc()
+    used = max(usage.used(db, usage.who_profile(PROFILE_ID), day),
+               usage.used(db, usage.who_address(address), day))
+    return max(flights.free_daily_limit() - used, 0)
+
+
+def _reserve_search(db: Session, plan: str, address: str) -> bool:
+    """Count one live search, in one database step each. False if the free limit is reached."""
+    day, limit = flights.today_utc(), (None if plan == "plus" else flights.free_daily_limit())
+    if not usage.reserve(db, usage.who_profile(PROFILE_ID), day, limit):
+        return False
+    if plan != "plus" and not usage.reserve(db, usage.who_address(address), day, limit):
+        usage.refund(db, usage.who_profile(PROFILE_ID), day)
+        return False
+    return True
+
+
+def _refund_search(db: Session, plan: str, address: str):
+    day = flights.today_utc()
+    usage.refund(db, usage.who_profile(PROFILE_ID), day)
+    if plan != "plus":
+        usage.refund(db, usage.who_address(address), day)
 
 
 @app.get("/api/flights/status")
-def flight_status(db: Session = Depends(get_db)):
+def flight_status(request: Request, db: Session = Depends(get_db)):
     """Whether a Duffel key is set, and how many live searches are left today."""
     profile = _get_or_create(db)
     key = flights.api_key()
@@ -136,12 +161,13 @@ def flight_status(db: Session = Depends(get_db)):
         "testMode": key.startswith("duffel_test_"),
         "plan": profile.plan,
         "freeDailyLimit": flights.free_daily_limit(),
-        "searchesLeft": _searches_left(db, profile.plan),
+        "searchesLeft": _searches_left(db, profile.plan, security.client_address(request)),
     }
 
 
 @app.post("/api/flights/search")
-def flight_search(body: FlightSearchIn, db: Session = Depends(get_db)):
+def flight_search(body: FlightSearchIn, request: Request, db: Session = Depends(get_db)):
+    address = security.client_address(request)
     origin, dest = body.origin.strip().upper(), body.destination.strip().upper()
     ret = body.return_date or None
     problem = flights.validate(origin, dest, body.depart_date, ret, body.adults)
@@ -158,7 +184,7 @@ def flight_search(body: FlightSearchIn, db: Session = Depends(get_db)):
             "message": "These are made-up sample flights. Flight search needs a Duffel key to show real ones (see the README).",
             "offers": flights.sample_offers(origin, dest, body.depart_date, ret, body.adults, base),
             "cached": False,
-            "searchesLeft": _searches_left(db, profile.plan),
+            "searchesLeft": _searches_left(db, profile.plan, address),
         }
 
     mode = "test" if flights.api_key().startswith("duffel_test_") else "live"
@@ -169,10 +195,9 @@ def flight_search(body: FlightSearchIn, db: Session = Depends(get_db)):
         created = cached.created_at if cached.created_at.tzinfo else cached.created_at.replace(tzinfo=timezone.utc)
         if datetime.now(timezone.utc) - created < timedelta(hours=flights.cache_hours()):
             return {"mode": mode, "message": "", "offers": cached.result["offers"], "cached": True,
-                    "searchesLeft": _searches_left(db, profile.plan)}
+                    "searchesLeft": _searches_left(db, profile.plan, address)}
 
-    left = _searches_left(db, profile.plan)
-    if left is not None and left <= 0:
+    if not _reserve_search(db, profile.plan, address):
         raise HTTPException(
             status_code=429,
             detail=f"You've used your {flights.free_daily_limit()} free flight searches for today. "
@@ -182,6 +207,7 @@ def flight_search(body: FlightSearchIn, db: Session = Depends(get_db)):
     try:
         offers = flights.search_duffel(origin, dest, body.depart_date, ret, body.adults)
     except flights.DuffelError as exc:
+        _refund_search(db, profile.plan, address)  # A failed search doesn't use one up.
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     if cached is None:
@@ -189,25 +215,23 @@ def flight_search(body: FlightSearchIn, db: Session = Depends(get_db)):
     else:
         cached.result = {"offers": offers}
         cached.created_at = datetime.now(timezone.utc)
-    usage = db.get(SearchUsage, (PROFILE_ID, flights.today_utc()))
-    if usage is None:
-        db.add(SearchUsage(profile_id=PROFILE_ID, day=flights.today_utc(), count=1))
-    else:
-        usage.count += 1
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:  # The same search finished at the same moment; keep theirs.
+        db.rollback()
     return {"mode": mode, "message": "", "offers": offers, "cached": False,
-            "searchesLeft": _searches_left(db, profile.plan)}
+            "searchesLeft": _searches_left(db, profile.plan, address)}
 
 
 @app.get("/api/airports/search")
 def airport_search(q: str = ""):
     """Find airports by city, name or code. Uses Duffel when a key is set, else the bundled list."""
-    q = q.strip()
+    q = q.strip()[:60]
     if len(q) < 2:
         return {"source": "none", "airports": []}
     if flights.api_key():
         try:
-            return {"source": "duffel", "airports": flights.suggest_airports(q)}
+            return {"source": "duffel", "airports": flights.cached_suggest_airports(q)}
         except flights.DuffelError:
             pass  # Fall back to the bundled list.
     return {"source": "bundled", "airports": airports.search(q)}

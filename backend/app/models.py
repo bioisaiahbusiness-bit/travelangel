@@ -34,11 +34,15 @@ class FlightCache(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
 
-class SearchUsage(Base):
-    """How many live (non-cached) flight searches a traveler made on a given day."""
+class SearchCount(Base):
+    """How many live (non-cached) flight searches someone made on a given day.
 
-    __tablename__ = "search_usage"
+    `who` is "profile:1" for a traveler or "ip:1.2.3.4" for a network address.
+    Not removed by "Delete my data", so deleting can't reset the free limit.
+    """
 
-    profile_id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    __tablename__ = "search_counts"
+
+    who: Mapped[str] = mapped_column(String(80), primary_key=True)
     day: Mapped[str] = mapped_column(String(10), primary_key=True)  # "2027-01-16" (UTC)
     count: Mapped[int] = mapped_column(Integer, default=0)

@@ -7,6 +7,7 @@ The Duffel key stays here on the backend and is never sent to the app.
 """
 import hashlib
 import os
+import time
 from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 
@@ -56,6 +57,25 @@ def _headers() -> dict:
         "Accept": "application/json",
         "Content-Type": "application/json",
     }
+
+
+# Airport suggestions rarely change, so each search is remembered for a day.
+_AIRPORT_CACHE = {}
+AIRPORT_CACHE_SECONDS = 24 * 3600
+AIRPORT_CACHE_MAX = 2000
+
+
+def cached_suggest_airports(query: str) -> list:
+    key = " ".join(query.lower().split())
+    now = time.monotonic()
+    hit = _AIRPORT_CACHE.get(key)
+    if hit and now - hit[0] < AIRPORT_CACHE_SECONDS:
+        return hit[1]
+    result = suggest_airports(query)
+    if len(_AIRPORT_CACHE) >= AIRPORT_CACHE_MAX:
+        _AIRPORT_CACHE.clear()
+    _AIRPORT_CACHE[key] = (now, result)
+    return result
 
 
 def suggest_airports(query: str, limit: int = 8) -> list:
